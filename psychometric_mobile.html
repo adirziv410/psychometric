@@ -1,0 +1,1163 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>פסיכומטרי — אימון יומי</title>
+<link href="https://fonts.googleapis.com/css2?family=Heebo:wght@300;400;600;700;900&family=Space+Mono:wght@700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg:#f7f8fc; --white:#ffffff; --accent:#4f46e5; --accent-l:#eef2ff;
+  --amber:#f59e0b; --amber-l:#fffbeb; --green:#10b981; --green-l:#ecfdf5;
+  --red:#ef4444; --red-l:#fef2f2; --text:#111827; --text2:#6b7280;
+  --border:#e5e7eb; --shadow:0 2px 12px rgba(0,0,0,0.08); --r:18px;
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;}
+html,body{height:100%;overflow:hidden;background:var(--bg);color:var(--text);font-family:'Heebo',sans-serif;}
+body{display:flex;flex-direction:column;max-width:480px;margin:0 auto;}
+
+/* HEADER */
+.hdr{background:var(--white);border-bottom:1px solid var(--border);padding:12px 16px;flex-shrink:0;display:flex;align-items:center;justify-content:space-between;}
+.hdr-title{font-size:1rem;font-weight:900;color:var(--accent);}
+.hdr-sub{font-size:0.7rem;color:var(--text2);margin-top:1px;}
+.streak{background:var(--amber-l);border:1.5px solid var(--amber);border-radius:20px;padding:4px 10px;font-size:0.75rem;font-weight:700;color:var(--amber);}
+
+/* SCREENS */
+.scr{display:none;flex-direction:column;flex:1;overflow:hidden;}
+.scr.on{display:flex;}
+
+/* TOP BAR (back + title + counter) */
+.topbar{background:var(--white);padding:11px 14px;display:flex;align-items:center;gap:10px;border-bottom:1px solid var(--border);flex-shrink:0;}
+.back{width:34px;height:34px;border-radius:50%;border:none;background:var(--bg);cursor:pointer;font-size:1.1rem;display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+.topbar-title{font-size:0.9rem;font-weight:700;flex:1;}
+.topbar-cnt{font-size:0.75rem;color:var(--text2);font-family:'Space Mono',monospace;white-space:nowrap;}
+.progbar{height:3px;background:var(--border);flex-shrink:0;}
+.progfill{height:100%;background:var(--accent);transition:width .3s;}
+
+/* HOME */
+.home-scroll{flex:1;overflow-y:auto;padding:14px;}
+.banner{background:linear-gradient(135deg,#4f46e5,#7c3aed);color:white;border-radius:var(--r);padding:18px;margin-bottom:14px;position:relative;overflow:hidden;}
+.banner::after{content:'';position:absolute;top:-20px;left:-20px;width:100px;height:100px;background:rgba(255,255,255,0.06);border-radius:50%;}
+.ban-lbl{font-size:0.68rem;opacity:.8;letter-spacing:1px;text-transform:uppercase;}
+.ban-title{font-size:1.35rem;font-weight:900;margin:3px 0;}
+.ban-sub{font-size:0.8rem;opacity:.85;}
+.ban-stats{display:flex;gap:20px;margin-top:12px;}
+.ban-stat-n{font-size:1.3rem;font-weight:900;}
+.ban-stat-l{font-size:0.62rem;opacity:.8;}
+
+.day-card{background:var(--white);border-radius:var(--r);box-shadow:var(--shadow);margin-bottom:10px;border:1.5px solid var(--border);overflow:hidden;}
+.day-card.today{border-color:var(--accent);}
+.day-card.done-all{border-color:var(--green);}
+.day-card.locked{opacity:.45;pointer-events:none;}
+.day-hdr{padding:13px 15px;display:flex;align-items:center;gap:12px;}
+.day-info{flex:1;min-width:0;}
+.day-lbl{font-size:0.65rem;color:var(--text2);text-transform:uppercase;letter-spacing:1px;margin-bottom:1px;}
+.day-title{font-size:0.95rem;font-weight:700;}
+.day-range{font-size:0.72rem;color:var(--text2);margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.day-circle{width:42px;height:42px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:0.7rem;font-weight:700;flex-shrink:0;border:2px solid;}
+.dc-todo{background:var(--accent-l);color:var(--accent);border-color:var(--accent);}
+.dc-learn{background:var(--amber-l);color:var(--amber);border-color:var(--amber);}
+.dc-done{background:var(--green-l);color:var(--green);border-color:var(--green);font-size:1.1rem;}
+.dc-lock{background:var(--border);color:var(--text2);border-color:var(--border);}
+
+.day-prog{padding:0 15px 6px;}
+.day-prog-bar{height:4px;background:var(--border);border-radius:2px;overflow:hidden;}
+.day-prog-fill{height:100%;background:var(--accent);border-radius:2px;}
+.day-prog-lbl{font-size:0.68rem;color:var(--text2);margin-top:3px;}
+
+.day-btns{padding:0 14px 13px;display:flex;gap:7px;flex-wrap:wrap;}
+.dbtn{flex:1;min-width:80px;padding:9px 6px;border-radius:11px;border:none;font-family:'Heebo',sans-serif;font-size:0.78rem;font-weight:700;cursor:pointer;transition:all .15s;white-space:nowrap;}
+.dbtn:active{transform:scale(.97);}
+.dbtn-learn{background:var(--accent);color:white;}
+.dbtn-review{background:var(--amber);color:white;}
+.dbtn-fill{background:var(--green);color:white;}
+.dbtn-text{background:#8b5cf6;color:white;}
+.dbtn-grey{background:var(--border);color:var(--text2);}
+
+/* FLASHCARD */
+.fc-body{flex:1;overflow:hidden;display:flex;flex-direction:column;padding:13px 13px 6px;}
+.card-area{flex:1;perspective:1000px;cursor:pointer;min-height:0;}
+.card3d{width:100%;height:100%;transform-style:preserve-3d;transition:transform .42s cubic-bezier(.4,0,.2,1);position:relative;}
+.card3d.flip{transform:rotateY(180deg);}
+.cface{position:absolute;width:100%;height:100%;backface-visibility:hidden;border-radius:var(--r);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:22px 18px;text-align:center;box-shadow:var(--shadow);}
+.cfront{background:var(--white);border:1.5px solid var(--border);}
+.cback{background:#f5f3ff;border:1.5px solid var(--accent);transform:rotateY(180deg);justify-content:flex-start;padding-top:18px;gap:9px;overflow-y:auto;}
+.cword{font-size:clamp(1.8rem,9vw,2.8rem);font-weight:900;direction:ltr;line-height:1.1;}
+.ctap{font-size:0.73rem;color:var(--text2);margin-top:10px;}
+.cspeak{margin-top:8px;background:var(--accent-l);border:1.5px solid var(--accent);color:var(--accent);border-radius:20px;padding:5px 14px;font-family:'Heebo',sans-serif;font-size:0.78rem;font-weight:700;cursor:pointer;}
+.che{font-size:1.1rem;font-weight:800;color:var(--accent);direction:rtl;width:100%;}
+.cmulti{font-size:0.77rem;color:var(--accent);direction:rtl;width:100%;line-height:1.5;}
+.csent{font-size:0.77rem;color:#065f46;direction:ltr;width:100%;background:var(--green-l);border-radius:9px;padding:7px 11px;font-style:italic;line-height:1.5;}
+.ctrick{font-size:0.77rem;color:#92400e;direction:rtl;width:100%;background:var(--amber-l);border-radius:9px;padding:7px 11px;line-height:1.5;}
+.ctrick-lbl{font-weight:900;}
+
+.fc-btns{display:flex;gap:8px;padding:8px 0 2px;flex-shrink:0;}
+.fcbtn{flex:1;padding:14px 8px;border-radius:14px;border:none;font-family:'Heebo',sans-serif;font-size:0.95rem;font-weight:700;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:1px;transition:all .14s;}
+.fcbtn:active{transform:scale(.97);}
+.fcbtn-sub{font-size:0.62rem;font-weight:400;opacity:.75;}
+.fcbtn.known{background:var(--green);color:white;}
+.fcbtn.unknown{background:var(--red);color:white;}
+.fcbtn.skip{background:var(--border);color:var(--text2);flex:0 0 50px;}
+.fc-hint{text-align:center;font-size:0.68rem;color:var(--text2);padding:3px 0 6px;flex-shrink:0;}
+
+/* QUIZ / FILL */
+.qbody{flex:1;overflow-y:auto;padding:14px;}
+.qcard{background:var(--white);border-radius:var(--r);padding:20px 16px;text-align:center;margin-bottom:14px;box-shadow:var(--shadow);}
+.qlbl{font-size:0.67rem;color:var(--text2);text-transform:uppercase;letter-spacing:1px;margin-bottom:8px;}
+.qword{font-size:clamp(1.5rem,7vw,2.2rem);font-weight:900;direction:ltr;margin-bottom:6px;}
+.qspeak{background:var(--accent-l);border:1.5px solid var(--accent);color:var(--accent);border-radius:20px;padding:4px 12px;font-family:'Heebo',sans-serif;font-size:0.76rem;font-weight:700;cursor:pointer;}
+.qsent{font-size:0.82rem;color:var(--text2);direction:ltr;font-style:italic;background:var(--bg);border-radius:9px;padding:8px 11px;margin-top:8px;line-height:1.5;text-align:left;}
+.qprog{text-align:center;font-size:0.75rem;color:var(--text2);margin-bottom:12px;}
+
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-bottom:12px;}
+.opt{background:var(--white);border:2px solid var(--border);border-radius:13px;padding:13px 9px;font-family:'Heebo',sans-serif;font-size:0.86rem;color:var(--text);cursor:pointer;transition:all .17s;text-align:right;direction:rtl;line-height:1.4;font-weight:600;}
+.opt:active{transform:scale(.97);}
+.opt.correct{border-color:var(--green);background:var(--green-l);color:var(--green);}
+.opt.wrong{border-color:var(--red);background:var(--red-l);color:var(--red);}
+.opt.fill-w{direction:ltr;text-align:center;}
+
+.fb{border-radius:11px;padding:11px 14px;margin-bottom:10px;font-size:0.85rem;direction:rtl;line-height:1.6;display:none;}
+.fb.on{display:block;}
+.fb.good{background:var(--green-l);color:#065f46;border:1.5px solid var(--green);}
+.fb.bad{background:var(--red-l);color:#991b1b;border:1.5px solid var(--red);}
+.trick-box{font-size:0.78rem;color:#92400e;background:var(--amber-l);border:1.5px solid #fcd34d;border-radius:9px;padding:7px 11px;direction:rtl;margin-bottom:10px;display:none;}
+.trick-box.on{display:block;}
+.next-btn{width:100%;padding:14px;background:var(--accent);color:white;border:none;border-radius:13px;font-family:'Heebo',sans-serif;font-size:0.95rem;font-weight:700;cursor:pointer;display:none;margin-bottom:12px;}
+.next-btn.on{display:block;}
+
+/* TEXT READING */
+.text-body{flex:1;overflow-y:auto;padding:16px;}
+.text-card{background:var(--white);border-radius:var(--r);padding:20px;box-shadow:var(--shadow);margin-bottom:14px;}
+.text-title{font-size:1rem;font-weight:800;margin-bottom:12px;direction:ltr;color:var(--accent);}
+.text-content{font-size:0.92rem;direction:ltr;line-height:1.9;color:var(--text);text-align:left;}
+.text-content .hw{background:rgba(79,70,229,0.12);border-radius:4px;padding:1px 3px;color:var(--accent);font-weight:700;cursor:pointer;}
+.word-tooltip{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#1e1b4b;color:white;border-radius:12px;padding:10px 16px;font-size:0.85rem;direction:rtl;text-align:center;z-index:999;display:none;box-shadow:0 4px 20px rgba(0,0,0,0.3);max-width:280px;}
+.text-list{display:flex;flex-direction:column;gap:10px;}
+.text-item{background:var(--white);border-radius:var(--r);padding:14px 16px;box-shadow:var(--shadow);border:1.5px solid var(--border);cursor:pointer;display:flex;justify-content:space-between;align-items:center;}
+.text-item:active{border-color:var(--accent);}
+.ti-title{font-size:0.9rem;font-weight:700;direction:ltr;}
+.ti-sub{font-size:0.72rem;color:var(--text2);margin-top:2px;direction:rtl;}
+.ti-badge{font-size:0.7rem;background:var(--accent-l);color:var(--accent);padding:3px 8px;border-radius:8px;font-weight:700;white-space:nowrap;}
+
+/* RESULTS */
+.res-body{flex:1;overflow-y:auto;padding:20px 14px;display:flex;flex-direction:column;align-items:center;}
+.res-circle{width:120px;height:120px;border-radius:50%;border:5px solid var(--accent);display:flex;flex-direction:column;align-items:center;justify-content:center;margin:12px 0 20px;background:var(--accent-l);}
+.res-pct{font-size:2rem;font-weight:900;color:var(--accent);}
+.res-pct-l{font-size:0.68rem;color:var(--text2);}
+.res-title{font-size:1.2rem;font-weight:900;margin-bottom:4px;}
+.res-sub{font-size:0.86rem;color:var(--text2);text-align:center;margin-bottom:20px;}
+.res-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;width:100%;margin-bottom:20px;}
+.res-stat{background:var(--white);border-radius:13px;padding:14px;text-align:center;box-shadow:var(--shadow);}
+.rs-n{font-size:1.5rem;font-weight:900;}
+.rs-l{font-size:0.7rem;color:var(--text2);margin-top:1px;}
+.res-stat.g .rs-n{color:var(--green);} .res-stat.r .rs-n{color:var(--red);}
+.res-acts{display:flex;flex-direction:column;gap:9px;width:100%;}
+.rbtn{width:100%;padding:14px;border-radius:13px;border:none;font-family:'Heebo',sans-serif;font-size:0.92rem;font-weight:700;cursor:pointer;}
+.rbtn.p{background:var(--accent);color:white;}
+.rbtn.s{background:var(--white);color:var(--accent);border:2px solid var(--accent);}
+.rbtn.t{background:var(--white);color:var(--text2);border:2px solid var(--border);}
+</style>
+</head>
+<body>
+
+<div class="hdr">
+  <div><div class="hdr-title">📚 פסיכומטרי יומי</div><div class="hdr-sub" id="hdr-sub">טוען...</div></div>
+  <div class="streak" id="streak-el">🔥 0 ימים</div>
+</div>
+
+<!-- HOME -->
+<div class="scr on" id="s-home">
+  <div class="home-scroll" id="home-scroll"></div>
+</div>
+
+<!-- FLASHCARD -->
+<div class="scr" id="s-flash">
+  <div class="topbar">
+    <button class="back" onclick="goHome()">←</button>
+    <div class="topbar-title" id="fc-title">לומדים</div>
+    <div class="topbar-cnt" id="fc-cnt">1/40</div>
+  </div>
+  <div class="progbar"><div class="progfill" id="fc-prog" style="width:0%"></div></div>
+  <div class="fc-body">
+    <div class="card-area" id="card-area" onclick="flipCard()">
+      <div class="card3d" id="card3d">
+        <div class="cface cfront">
+          <div class="cword" id="cf-word">—</div>
+          <button class="cspeak" onclick="event.stopPropagation();speakCur()">🔊 שמע</button>
+          <div class="ctap">הקש לגלות</div>
+        </div>
+        <div class="cface cback">
+          <div class="che" id="cb-he"></div>
+          <div class="cmulti" id="cb-multi"></div>
+          <div class="csent" id="cb-sent"></div>
+          <div class="ctrick" id="cb-trick"></div>
+        </div>
+      </div>
+    </div>
+    <div class="fc-btns">
+      <button class="fcbtn unknown" onclick="markCard(false)">✗<span class="fcbtn-sub">לא ידעתי</span></button>
+      <button class="fcbtn skip" onclick="prevCard()" id="prev-btn">←</button>
+      <button class="fcbtn skip" onclick="nextCardOnly()">→</button>
+      <button class="fcbtn known" onclick="markCard(true)">✓<span class="fcbtn-sub">ידעתי!</span></button>
+    </div>
+    <div class="fc-hint">← חזור | → דלג | ✓✗ סמן</div>
+  </div>
+</div>
+
+<!-- QUIZ (4 options) -->
+<div class="scr" id="s-quiz">
+  <div class="topbar">
+    <button class="back" onclick="goHome()">←</button>
+    <div class="topbar-title" id="quiz-title">חזרה</div>
+    <div class="topbar-cnt" id="quiz-cnt">1/40</div>
+  </div>
+  <div class="progbar"><div class="progfill" id="quiz-prog" style="width:0%"></div></div>
+  <div class="qbody">
+    <div class="qprog" id="quiz-prog-txt"></div>
+    <div class="qcard">
+      <div class="qlbl">מה המשמעות?</div>
+      <div class="qword" id="qq-word">—</div>
+      <button class="qspeak" onclick="speakQuiz()">🔊 שמע</button>
+    </div>
+    <div class="opts" id="quiz-opts"></div>
+    <div class="fb" id="quiz-fb"></div>
+    <div class="trick-box" id="quiz-trick"></div>
+    <button class="next-btn" id="quiz-next" onclick="nextQuizQ()">הבאה →</button>
+  </div>
+</div>
+
+<!-- FILL IN THE BLANK -->
+<div class="scr" id="s-fill">
+  <div class="topbar">
+    <button class="back" onclick="goHome()">←</button>
+    <div class="topbar-title" id="fill-title">השלמת משפטים</div>
+    <div class="topbar-cnt" id="fill-cnt">1/15</div>
+  </div>
+  <div class="progbar"><div class="progfill" id="fill-prog" style="width:0%"></div></div>
+  <div class="qbody">
+    <div class="qprog" id="fill-prog-txt"></div>
+    <div class="qcard">
+      <div class="qlbl">השלם/י את המילה החסרה:</div>
+      <div class="qsent" id="fill-sent"></div>
+    </div>
+    <div class="opts" id="fill-opts"></div>
+    <div class="fb" id="fill-fb"></div>
+    <button class="next-btn" id="fill-next" onclick="nextFillQ()">הבאה →</button>
+  </div>
+</div>
+
+<!-- TEXT LIST -->
+<div class="scr" id="s-textlist">
+  <div class="topbar">
+    <button class="back" onclick="goHome()">←</button>
+    <div class="topbar-title">טקסטים לקריאה</div>
+    <div class="topbar-cnt"></div>
+  </div>
+  <div class="text-body">
+    <div class="text-list" id="text-list"></div>
+  </div>
+</div>
+
+<!-- TEXT READER -->
+<div class="scr" id="s-reader">
+  <div class="topbar">
+    <button class="back" onclick="showScr('textlist')">←</button>
+    <div class="topbar-title" id="reader-title">קריאה</div>
+    <div class="topbar-cnt"></div>
+  </div>
+  <div class="text-body">
+    <div class="text-card">
+      <div class="text-title" id="reader-heading"></div>
+      <div class="text-content" id="reader-content"></div>
+    </div>
+  </div>
+  <div class="word-tooltip" id="tooltip"></div>
+</div>
+
+<!-- RESULTS -->
+<div class="scr" id="s-results">
+  <div class="topbar">
+    <button class="back" onclick="goHome()">← חזרה</button>
+    <div class="topbar-title" id="res-screen-title">תוצאות</div>
+    <div class="topbar-cnt"></div>
+  </div>
+  <div class="res-body">
+    <div class="res-circle" id="res-circle">
+      <div class="res-pct" id="res-pct">—</div>
+      <div class="res-pct-l">נכון</div>
+    </div>
+    <div class="res-title" id="res-title">—</div>
+    <div class="res-sub" id="res-sub">—</div>
+    <div class="res-grid">
+      <div class="res-stat g"><div class="rs-n" id="res-ok">0</div><div class="rs-l">✓ ידעתי</div></div>
+      <div class="res-stat r"><div class="rs-n" id="res-bad">0</div><div class="rs-l">✗ לא ידעתי</div></div>
+    </div>
+    <div class="res-acts" id="res-acts"></div>
+  </div>
+</div>
+
+<script>
+const WORDS = [
+  {w:"absurd",he:"מגוחך, לא סביר",s:"Claiming the earth is flat is completely absurd.",t:"אַ-בְּסוּרְד — נשמע כמו 'אבסורד' בעברית! המילה נכנסה לעברית ישירות."},
+  {w:"accelerate",he:"להאיץ",s:"The car began to accelerate as it hit the open highway.",t:"AC-CEL-erate — תחשוב על 'גז עד הרצפה', הרגל על הACCELerator (דוושת הגז)."},
+  {w:"acclaim",he:"להריע, לשבח",s:"The film received widespread acclaim from critics worldwide.",t:"A-CLAIM — כולם 'תובעים' (claim) להשבח אותו, כולם קוראים 'מגיע לו!'"},
+  {w:"accommodate",he:"לאכסן, לשכן",s:"The shelter can accommodate up to 200 people at a time.",t:"ACCOMMO-DATE — כשאתה 'מזמין לדייט' (date) אתה מכניס אותו הביתה = לאכסן."},
+  {w:"accompany",he:"ללוות",s:"Please accompany the patient to the examination room.",t:"AC-COMPANY — ה'חברה' (company) שלך הולכת איתך = מלווה אותך."},
+  {w:"accustomed",he:"מורגל",s:"She was accustomed to waking up at 5am every day.",t:"ACCUSTOM — נשמע כמו 'קוסטום' (תחפושת) — לבשת אותה כל כך הרבה פעמים עד שנהיית רגיל."},
+  {w:"aggressive",he:"תוקפני, אלים",s:"The aggressive driver was honking at everyone on the road.",t:"נשמע כמו 'אגרסיבי' בעברית — המילה זהה!"},
+  {w:"agriculture",he:"חקלאות",s:"Agriculture remains the backbone of many developing economies.",t:"AGRI-CULTURE — 'אגרי' = שדה בלטינית, culture = תרבות. תרבות השדה = חקלאות."},
+  {w:"allergic",he:"אלרגי",s:"He is allergic to cats and starts sneezing the moment one enters the room.",t:"זהה לעברית — אַלֶרְגִי! המילה הוא לועזית."},
+  {w:"amass",he:"לצבור, לערום",s:"She amassed a fortune through years of careful investing.",t:"A-MASS — לעשות 'מסה' (mass) גדולה של משהו = לצבור."},
+  {w:"amaze",he:"להדהים",s:"The magician's tricks never failed to amaze the audience.",t:"A-MAZE — כמו מבוך (maze) — אתה כל כך מבולבל מהפלא עד שאתה אבוד במבוך."},
+  {w:"appeal",he:"לבקש / מדבר אל, מושך / לערער",s:"The lawyer filed an appeal to reverse the court's decision.",m:"1) לבקש, לפנות 2) מושך, מדבר אל 3) ערעור משפטי",t:"AP-PEAL — כמו לקלף (peel) — אתה 'מקלף' את השכבות ומבקש בצורה ישירה."},
+  {w:"applicant",he:"מועמד",s:"Each applicant must submit a resume and a cover letter.",t:"APPLI-CANT — זה שמגיש בקשה (application) = מועמד. cant = לא יכול לחכות להגיש!"},
+  {w:"arousing",he:"מעורר",s:"The professor gave an arousing lecture that kept everyone engaged.",t:"A-ROUSING — לעורר (rouse) = להחיות, להקים. rouse → arouse → arousing."},
+  {w:"as many as",he:"רבים כמו (מספר גדול)",s:"As many as 10,000 people attended the rally.",t:"פשוט תרגום מילולי: 'כמה שרבים כ...' — מדגיש שהמספר גדול ומפתיע."},
+  {w:"ascertain",he:"לוודא",s:"The detective needed to ascertain the suspect's whereabouts.",t:"ASCER-TAIN — CERTAIN = בטוח. לוודא = להפוך דבר לבטוח (certain)."},
+  {w:"aspiration",he:"שאיפה, חלום",s:"Her aspiration was to become the first woman on Mars.",t:"ASPIR-ATION — לנשום (aspire = לשאוף אוויר) = לשאוף למטרה. שאיפה = נשימה לכיוון החלום."},
+  {w:"audit",he:"ביקורת",s:"The company failed its financial audit and faced heavy fines.",t:"AUDIT — נשמע כמו 'אודיט' בעברית. רואה חשבון שבודק = ביקורת."},
+  {w:"award",he:"פרס, להעניק פרס",s:"She was awarded the Nobel Prize for her groundbreaking research.",m:"פרס / להעניק פרס",t:"A-WARD — ה'וורד' (ward) = אגף, כאילו מביאים אותך לאגף כבוד מיוחד לקבל פרס."},
+  {w:"bank",he:"בנק / גדה / לערום",s:"They sat on the bank of the river watching the sunset.",m:"1) בנק 2) גדה של נהר 3) לערום, לצבור",t:"BANK — בנק = ערימת כסף. גדה = ערימת אדמה ליד נהר. שתיהן ערימות!"},
+  {w:"betray",he:"לבגוד",s:"He betrayed his best friend by revealing the secret.",t:"BE-TRAY — מגיש (tray) לאויב — נותן לאויב 'מגש' עם הסודות של חברך = בגידה."},
+  {w:"blank",he:"ריק, רווח",s:"She stared at the blank page for an hour, unable to write a word.",t:"BLANK — נשמע כמו 'בלנק' — דף לבן ריק לגמרי."},
+  {w:"boost",he:"דחף, המריץ",s:"A short walk outside can boost your energy and mood significantly.",t:"BOOST — אתחול (boot) של מחשב = נותן לו דחיפה להתחיל. boost = אותו רעיון."},
+  {w:"broadcast",he:"לשדר",s:"The game will be broadcast live on national television tonight.",t:"BROAD-CAST — לזרוק (cast) לרחב (broad) = לשדר לכולם."},
+  {w:"cage",he:"כלוב, לכלוא",s:"The lion paced back and forth inside its cage.",t:"CAGE — נשמע כמו 'קיי-ג' — תחשוב על ניקולס קייג' (Cage) כלוא בסרט פעולה."},
+  {w:"cancer",he:"סרטן (מחלה)",s:"Early detection is the key to surviving most types of cancer.",t:"CANCER — זהה כמעט לעברית. סרטן המחלה = cancer."},
+  {w:"capture",he:"ללכוד",s:"The photographer managed to capture the exact moment of the explosion.",t:"CAP-TURE — CAP = כובע. דמיין שאתה שם כובע על מישהו כדי ללכוד אותו."},
+  {w:"cargo",he:"מטען",s:"The cargo ship was carrying thousands of containers from China.",t:"CARGO — CAR + GO = מטען שנוסע. ה'מכונית' (car) הולכת (go) עם המטען."},
+  {w:"carve",he:"לחרוט",s:"He carved his initials into the old oak tree.",t:"CARVE — נשמע כמו 'קארב' — סכין חדה שחותכת עקומות = לחרוט."},
+  {w:"cemetery",he:"בית קברות",s:"The old cemetery at the edge of town dated back to the 1700s.",t:"CEME-TERY — נשמע כמו 'סמטרי' — סמטאות שקטות בין מצבות."},
+  {w:"certify",he:"להצהיר, לאשר",s:"The doctor certified that the patient was fit to return to work.",t:"CERTIFY — CERTAIN = בטוח. להצהיר = לאמר 'אני בטוח שזה נכון'."},
+  {w:"chapter",he:"פרק",s:"I read three chapters of the book before falling asleep.",t:"CHAPTER — נשמע כמו 'צ'פטר' — כמו פרק בסדרה. Chapter 1, Chapter 2..."},
+  {w:"church",he:"כנסיה",s:"The old stone church in the village square was built in 1642.",t:"CHURCH — צלצול פעמונים: 'CHURCH CHURCH'. תמונה של כנסיה עם פעמונים."},
+  {w:"circulate",he:"להפיץ / לנוע במחזוריות",s:"Rumors began to circulate through the office after the announcement.",m:"1) להפיץ 2) לנוע במחזוריות",t:"CIRCLE + ATE — לנוע במעגל (circle) = לסבב, להפיץ."},
+  {w:"colleague",he:"עמית, קולגה",s:"She introduced her colleague to the new client.",t:"COLLEAGUE — נשמע כמו 'קולגה' בעברית! המילה נכנסה לעברית ישירות."},
+  {w:"collect",he:"לאסוף",s:"He collected stamps from over 70 different countries.",t:"COL-LECT — לאסוף הרבה דברים יחד (collect = לקבץ). כמו 'קולקציה'."},
+  {w:"collide",he:"להתנגש",s:"The two buses collided at the intersection during the storm.",t:"COL-LIDE — שני דברים שבאים יחד (col) ומחליקים (lide~slide) אחד לתוך השני."},
+  {w:"collision",he:"התנגשות",s:"The collision between the two trucks blocked the highway for hours.",t:"COLLISION — מ-collide. כמו 'קוליזיאום' הרומי — מקום שבו כולם מתנגשים."},
+  {w:"commendably",he:"באופן ראוי לשבח",s:"She handled the difficult situation commendably under great pressure.",t:"COMMEND = לשבח. -ably = בצורה. אכלת בצורה ראויה לשבח = commendably!"},
+  {w:"commends",he:"לציין לשבח",s:"The principal commends every student who improves their grades.",t:"COMMEND — COM + MEND. לתקן (mend) את הדעה של כולם לגביו = לשבח."},
+  {w:"commentary",he:"פרשנות",s:"The documentary includes commentary from leading historians.",t:"COMMENT + ARY — הרבה comments = פרשנות. כמו 'קומנטרי' בספורט."},
+  {w:"companion",he:"בן-זוג",s:"A dog is truly man's most loyal companion.",t:"COM-PANION — PAN = לחם. מי שאוכל (pan) לחם איתך = חברך הכי טוב."},
+  {w:"compatible",he:"מתאים, ראוי",s:"The new software is not compatible with older operating systems.",t:"COMPAT-IBLE — נשמע כמו 'קומפטיבל' — כמו compatibility בפלאפון. מתאים."},
+  {w:"compel",he:"לאלץ, לחייב",s:"The evidence was so strong it compelled him to confess.",t:"COM-PEL — PEL = לדחוף (propel). לדחוף מכל הכיוונים = לאלץ."},
+  {w:"compensate",he:"לפצות",s:"The airline compensated passengers for the 8-hour delay.",t:"COMPEN-SATE — לתלות (suspend) משהו בצד השני של המאזניים = לפצות, לאזן."},
+  {w:"compile",he:"לאסוף, לקבץ",s:"She spent weeks compiling data from hundreds of research papers.",t:"COM-PILE — PILE = ערימה. לעשות ערימה (pile) אחת גדולה = לקבץ."},
+  {w:"conceal",he:"להסתיר",s:"He tried to conceal the damage with a thick coat of paint.",t:"CON-CEAL — CEAL ~ SEAL = לאטום. לאטום משהו בפנים = להסתיר."},
+  {w:"conceive",he:"להרהר / לעבר",s:"It's hard to conceive of a world without the internet.",m:"1) להרהר, לדמיין 2) לעבר, להרות",t:"CON-CEIVE — CEIVE ~ receive = לקבל. 'לקבל' רעיון בתוך הראש = להרהר."},
+  {w:"concerted",he:"מתואם",s:"The team made a concerted effort to finish the project on time.",t:"CON-CERT-ED — CONCERT! בקונצרט כולם מנגנים יחד בתיאום = מתואם."},
+  {w:"concur",he:"להסכים",s:"All four judges concurred that the evidence was insufficient.",t:"CON-CUR — לרוץ (cur~run) יחד = להסכים, ללכת באותו כיוון."},
+  {w:"concurrence",he:"להתרחש בו זמנית",s:"The concurrence of two major storms caused widespread damage.",t:"CON-CURR-ENCE — שני דברים 'רצים' (curr) יחד באותו הזמן."},
+  {w:"condemned",he:"לגנות / נידון ל-",s:"The building was condemned after the inspector found structural damage.",m:"1) לגנות 2) נידון ל-",t:"CON-DEMN — DEMN ~ DAMN = ארור. לקלל ולהרשיע = לגנות."},
+  {w:"confess",he:"להודות",s:"After hours of questioning, the suspect finally confessed.",t:"CON-FESS — FESS = לדבר בכנות. להוציא מהחזה = להודות."},
+  {w:"confession",he:"וידוי",s:"His written confession sealed his fate in court.",t:"מ-confess. כמו בסרטים: 'I have a confession to make...'"},
+  {w:"confinement",he:"מאסר, ריתוק",s:"He was held in solitary confinement for three months.",t:"CON-FINE-MENT — FINE = גבול. להיות כלוא בתוך גבולות = מאסר."},
+  {w:"confiscate",he:"להחרים",s:"The customs officer confiscated the undeclared items at the border.",t:"CON-FIS-CATE — FISCAL = כספי. המדינה לוקחת את הכסף/רכוש שלך = מחרימה."},
+  {w:"conform",he:"להתאים, להסתגל",s:"New employees are expected to conform to the company's dress code.",t:"CON-FORM — FORM = צורה. לקחת את הצורה (form) של מה שנדרש = להתאים."},
+  {w:"confuse",he:"לבלבל",s:"The instructions were so complex they confused everyone in the room.",t:"CON-FUSE — FUSE = פיוז'. כשנשרף הפיוז' הכל מתבלבל ומחשיך."},
+  {w:"confusion",he:"בלבול",s:"The sudden power cut created total confusion in the office.",t:"מ-confuse. כשהפיוז' נשרף (fuse) יש בלבול (confusion)."},
+  {w:"conquer",he:"לכבוש",s:"Napoleon tried to conquer all of Europe.",t:"CON-QUER — QUER ~ KING. הפוך את 'המלך' (king) — הכובש הופך למלך."},
+  {w:"conquest",he:"כיבוש",s:"The conquest of Jerusalem changed the course of history.",t:"מ-conquer. כיבוש = conquest. ספרדית: conquistador = כובש."},
+  {w:"conscious",he:"מודע",s:"She was barely conscious when the paramedics arrived.",t:"CON-SCIOUS — SCIENCE = מדע. להיות 'מדעי' לגבי מה קורה = להיות מודע."},
+  {w:"conservation",he:"שימור",s:"Wildlife conservation is critical to prevent mass extinction.",t:"CONSERVE = לשמר. conservation = שימור. כמו 'קונסרבציה' בעברית!"},
+  {w:"conservative",he:"שמרני",s:"His conservative approach meant he rarely took risks.",t:"CONSERVE = לשמר. שמרני = רוצה לשמר את הישן."},
+  {w:"conserve",he:"לשמר",s:"Turn off the tap to conserve water during the drought.",t:"CON-SERVE — לשרת (serve) את הדבר = לשמור עליו. לשמר."},
+  {w:"contend",he:"להתמודד, לטעון, להיאבק",s:"She contended that the new policy was fundamentally unfair.",m:"להתמודד / לטעון / להיאבק",t:"CON-TEND — TEND = לטפל. להיאבק תוך כדי טיפול בבעיה = להתמודד."},
+  {w:"content",he:"תוכן / שביעות רצון",s:"He was perfectly content with his quiet life in the countryside.",m:"1) תוכן 2) שביעות רצון",t:"CON-TENT — TENT = אוהל. כשאתה בתוך אוהל נעים, אתה CONTENT (שבע רצון)."},
+  {w:"continent",he:"יבשת",s:"Antarctica is the least populated continent on Earth.",t:"CONTI-NENT — CONTINUE + LAND. אדמה שממשיכה ונמשכת = יבשת."},
+  {w:"contrast",he:"ניגוד / להוות ניגוד",s:"In contrast to his sister, he was very outgoing and energetic.",m:"1) ניגוד 2) להוות ניגוד",t:"CONTRA-ST — CONTRA = נגד (כמו 'קונטרה'). נגד = ניגוד."},
+  {w:"contribute",he:"לתרום",s:"Each student was asked to contribute one idea to the project.",t:"CONTRI-BUTE — TRIBUTE = מחווה. לתת מחווה (tribute) = לתרום."},
+  {w:"controversial",he:"שנוי במחלוקת",s:"The politician's controversial remarks sparked a national debate.",t:"CONTRO-VERSY — CONTRO = נגד. כשיש 'כנגד' (contro) = יש מחלוקת."},
+  {w:"controversy",he:"מחלוקת",s:"The new law sparked controversy across the entire country.",t:"מ-controversial. תמיד יש CONTRA (נגד) במחלוקת."},
+  {w:"convene",he:"לכנס",s:"The committee will convene at 9am to review the proposal.",t:"CON-VENE — VENE ~ VENUE = מקום אירוע. לבוא למקום = להתכנס."},
+  {w:"conversation",he:"שיחה",s:"We had a long conversation about the future of the company.",t:"CONVERS-ATION — CONVERSE = להתהפך. בשיחה הדיבור מתהפך בין אנשים."},
+  {w:"convince",he:"לשכנע",s:"She tried for an hour to convince him to change his mind.",t:"CON-VINCE — VINCE = לנצח (vincere בלטינית). לנצח במחלוקת = לשכנע."},
+  {w:"coordination",he:"קואורדינציה, תיאום",s:"The project required careful coordination between all departments.",t:"נשמע כמו 'קואורדינציה' בעברית — המילה זהה!"},
+  {w:"coordinator",he:"מתאם",s:"The event coordinator handled all the logistics perfectly.",t:"מ-coordination. המתאם = coordinator. כמו 'קואורדינטור' בעברית."},
+  {w:"correspond",he:"להתכתב / להתאים",s:"These findings correspond with results from previous studies.",m:"1) להתכתב 2) להתאים",t:"CORRE-SPOND — RESPOND = להגיב. להגיב בחזרה = להתכתב."},
+  {w:"correspondence",he:"התכתבות",s:"All business correspondence must be kept on file for five years.",t:"מ-correspond. חליפת מכתבים = correspondence."},
+  {w:"crack",he:"סדק, לסדוק",s:"A crack appeared in the wall after the earthquake.",m:"סדק / לסדוק",t:"CRACK — נשמע כמו 'קראק' — צליל של שבר. קראק! = סדק."},
+  {w:"crave",he:"להשתוקק",s:"After a week of dieting, she craved chocolate badly.",t:"CRAVE — GRAVE = קבר. אתה 'מת' (grave) לזה = משתוקק."},
+  {w:"crime",he:"פשע",s:"The crime rate in the city dropped by 30% last year.",t:"CRIME — נשמע כמו 'קריים' — כמו crime shows. ממש זהה לעברית."},
+  {w:"crude",he:"וולגרי, גס / גולמי",s:"Crude oil must be refined before it can be used as fuel.",m:"1) וולגרי, גס 2) גולמי, לא מעובד",t:"CRUDE — OIL = נפט גולמי. crude oil = נפט גולמי. גס וגולמי."},
+  {w:"cuisine",he:"מטבח, בישול",s:"French cuisine is famous for its rich sauces and fine pastries.",t:"CUISINE — נשמע כמו 'קוויזין' — כמו 'קוויזינה' בהרבה מסעדות. מטבח."},
+  {w:"curse",he:"קללה, לקלל",s:"The old man put a curse on everyone who disturbed his garden.",t:"CURSE — NURSE = אחות. ה'אחות' (nurse) עם קריאה נרגזת = curse (קללה)."},
+  {w:"darkness",he:"חשיכה",s:"She was terrified of the darkness and slept with the light on.",t:"DARK + NESS — DARK = חשוך. -NESS = מצב. חשיכה = מצב של חושך."},
+  {w:"debate",he:"ויכוח, דיון",s:"The candidates engaged in a heated debate on live television.",t:"DE-BATE — BATE = לכעוס. שני צדדים כועסים (bate) אחד על השני = ויכוח."},
+  {w:"deceased",he:"נפטר",s:"The property was left to her by a deceased relative.",t:"DE-CEASED — CEASED = הפסיק. מי שהפסיק לחיות = נפטר."},
+  {w:"deceive",he:"להונות",s:"He deceived his business partner for years before being caught.",t:"DE-CEIVE — RECEIVE = לקבל. לתת למישהו לקבל מידע שקרי = להונות."},
+  {w:"deliberate",he:"מכוון / לשקול, לבחון, לדון",s:"The jury deliberated for three days before reaching a verdict.",m:"1) מכוון, מתוכנן 2) לשקול, לבחון",t:"DE-LIBERATE — LIBERATE = לשחרר. לשקול אם לשחרר = לדון. מכוון = חשוב היטב."},
+  {w:"deliberation",he:"דיון",s:"After hours of deliberation, the board reached a final decision.",t:"מ-deliberate. דיון = deliberation."},
+  {w:"delusions",he:"אשליות, הזיות",s:"He suffered from delusions that the government was spying on him.",t:"DE-LUSION — ILLUSION = אשליה. אשליה חמורה = delusion."},
+  {w:"denial",he:"הכחשה",s:"His denial of the charges surprised everyone in the courtroom.",t:"DE-NIAL — נשמע כמו 'הנהר ניל' — ביטוי: 'IN DE-NIAL' = בהכחשה. כמו פרעה."},
+  {w:"depend on",he:"תלוי ב-",s:"The success of the plan depends on everyone's full cooperation.",t:"DEPEND ON — תלוי ב. PEND = תלוי (pendant = תליון). תלוי על = תלוי ב."},
+  {w:"describe",he:"לתאר",s:"Can you describe the man you saw near the building?",t:"DE-SCRIBE — SCRIBE = סופר. לכתוב (scribe) על משהו = לתאר."},
+  {w:"desolate",he:"הרוס / שומם, נטוש",s:"After the war, the village was completely desolate.",m:"1) הרוס 2) שומם, נטוש",t:"DE-SOLE-ATE — SOLE = בודד. מקום שנותר בודד (sole) = שומם."},
+  {w:"destroy",he:"להרוס",s:"The hurricane destroyed hundreds of homes along the coast.",t:"DE-STROY — TROY = העיר טרויה שנהרסה! להרוס = destroy."},
+  {w:"destructive",he:"הרסני",s:"The destructive wildfire spread across 10,000 acres in one night.",t:"DE-STRUCT = להרוס מבנה (structure). destructive = הרסני."},
+  {w:"detract",he:"להפחית, לגרוע",s:"The ugly billboard detracts from the beauty of the landscape.",t:"DE-TRACT — TRACT = לגרור. לגרור (tract) למטה (de) = להפחית מערך."},
+  {w:"deviant",he:"סוטה",s:"His deviant behavior made it hard for him to maintain friendships.",t:"DE-VIANT — DEVIATE = לסטות. מי שסוטה מהנורמה = deviant."},
+  {w:"device",he:"מכשיר",s:"She used a GPS device to navigate through the forest.",t:"DE-VICE — VICE = חולשה, כלי. כלי שיש לו 'חולשות ויכולות' = מכשיר."},
+  {w:"devise",he:"לתכנן, להמציא",s:"The engineers devised a clever solution to the drainage problem.",t:"DE-VISE — VISION = חזון. לפתח חזון = להמציא תוכנית."},
+  {w:"dictate",he:"להכתיב, לפקד",s:"The general tried to dictate the terms of the peace agreement.",t:"DICT-ATE — DICT = לדבר (dictionary). לומר לאחרים מה לעשות = להכתיב."},
+  {w:"disorder",he:"הפרעה",s:"He was diagnosed with an anxiety disorder at age 15.",t:"DIS-ORDER — DIS = הפך של. הפוך של סדר = אי-סדר, הפרעה."},
+  {w:"display",he:"להציג",s:"The museum will display the artifacts starting next month.",t:"DIS-PLAY — PLAY = לשחק. 'לשחק' משהו מול הקהל = להציג."},
+  {w:"disregard",he:"להתעלם",s:"She disregarded all warnings and went hiking during the storm.",t:"DIS-REGARD — REGARD = להתחשב. הפוך = להתעלם."},
+  {w:"dissolve",he:"להתמוסס",s:"The sugar dissolved quickly in the hot water.",t:"DIS-SOLVE — SOLVE = לפתור. כאשר דבר 'נפתר' לחלקיקים = מתמוסס."},
+  {w:"distract",he:"להסיח את הדעת",s:"Loud music distracts me when I'm trying to study.",t:"DIS-TRACT — TRACT = מסלול. לגרור ממסלול = להסיח."},
+  {w:"district",he:"מחוז",s:"She grew up in the financial district of the city.",t:"DISTRICT — נשמע כמו 'דיסטריקט' — כמו District 9 (הסרט). מחוז."},
+  {w:"divine",he:"אלוהי",s:"The sunset over the mountains had an almost divine beauty.",t:"DIVINE — DIVI-NE ~ DIVINITY = אלוהות. דיווין = אלוהי."},
+  {w:"divinity",he:"אלוהות",s:"Ancient cultures attributed divinity to the forces of nature.",t:"מ-divine. דיוויניטי = אלוהות."},
+  {w:"downhill",he:"מדרון, מורד",s:"After losing his job, everything went downhill fast.",t:"DOWN + HILL — למטה מהגבעה = מדרון. פשוט תרגום מילולי!"},
+  {w:"ease",he:"להקל, קלוּת",s:"She handled the crisis with remarkable ease.",m:"להקל / קלוּת",t:"EASE — EASY = קל. EASE = קלוּת, להקל."},
+  {w:"easily",he:"בקלות",s:"She solved the problem easily in under two minutes.",t:"EASY + LY = בקלות. פשוט!"},
+  {w:"effect",he:"תוצאה, אפקט / רושם, השפעה",s:"The new medication had an immediate effect on his symptoms.",m:"1) תוצאה, אפקט 2) רושם, השפעה",t:"EFFECT — נשמע כמו 'אפקט' בעברית! תוצאה, השפעה."},
+  {w:"emblem",he:"סמל",s:"The eagle is a national emblem of the United States.",t:"EMBLEM — נשמע כמו 'אמבלמה' — כמו אמבלמה של קבוצת כדורגל. סמל."},
+  {w:"encourage",he:"לעודד",s:"Good teachers always encourage students to ask questions.",t:"EN-COURAGE — COURAGE = אומץ. לתת אומץ (courage) = לעודד."},
+  {w:"engrave",he:"לחרוט",s:"They engraved their wedding date on the inside of the rings.",t:"EN-GRAVE — GRAVE = קבר. על קברות חורטים = לחרוט."},
+  {w:"enhance",he:"להעצים",s:"Adding subtitles can greatly enhance the viewing experience.",t:"EN-HANCE — HANCE ~ ADVANCE. להביא קדימה, לשפר = להעצים."},
+  {w:"entirely",he:"לחלוטין",s:"The project was entirely funded by private donations.",t:"ENTIRE + LY — ENTIRE = שלם. לחלוטין = בצורה שלמה."},
+  {w:"enzyme",he:"אנזים",s:"Enzymes in the stomach help break down proteins efficiently.",t:"ENZYME — נשמע כמו 'אנזים' — זהה! מונח מדעי שנכנס לעברית."},
+  {w:"equality",he:"שוויון, במידה שווה",s:"The movement fought for equality in pay and opportunities.",t:"EQUAL + ITY — EQUAL = שווה. שוויון = equality."},
+  {w:"equates",he:"להשוות, להתאים",s:"Hard work does not always equate to financial success.",t:"EQUATE — EQUAL = שווה. לומר ששני דברים שווים = להשוות."},
+  {w:"evoke",he:"לעורר, להעלות",s:"The old photo evoked strong memories of his childhood.",t:"E-VOKE — VOKE ~ VOCAL = קולי. 'לקרוא' (vocal) לרגשות = לעורר."},
+  {w:"evolutionary",he:"התפתחותי",s:"Darwin's evolutionary theory changed our understanding of life.",t:"EVOLUTION — נשמע כמו 'אבולוציה' בעברית! התפתחות."},
+  {w:"evolved",he:"התפתח",s:"The technology has evolved dramatically over the past decade.",t:"EVOLVE = להתפתח. evolved = התפתח."},
+  {w:"excessively",he:"בצורה מוגזמת",s:"He trained excessively and ended up with a serious knee injury.",t:"EXCESS = עודף. excessively = בצורה מוגזמת. יותר מדי."},
+  {w:"exchange",he:"להחליף, חלופה",s:"They exchanged phone numbers after the conference.",t:"EX-CHANGE — לשנות (change) את מה שיש לך עם מה שיש לאחר = להחליף."},
+  {w:"exclude",he:"למנוע, לשלול, להרחיק",s:"The club voted to exclude him from future meetings.",t:"EX-CLUDE — EX = בחוץ. CLUDE ~ INCLUDE. הפוך של לכלול = להדיר."},
+  {w:"exclusive",he:"בלעדי",s:"Members have exclusive access to the rooftop pool.",t:"EX-CLUSIVE — EX = לבד. רק כמה בחוץ = בלעדי."},
+  {w:"exclusively",he:"באופן בלעדי, רק",s:"This deal is available exclusively to premium members.",t:"מ-exclusive. רק, בלעדית."},
+  {w:"excuse",he:"תירוץ / לסלוח",s:"He always had an excuse for arriving late.",m:"1) תירוץ 2) לסלוח",t:"EX-CUSE — לשחרר (ex) מאשמה = לסלוח / תירוץ."},
+  {w:"explicit",he:"מפורש, ברור, בוטה",s:"The contract contains explicit instructions about payment dates.",t:"EXPLICIT — EX-PLIC-IT. EXPLICIT = גלוי לגמרי. תמונה מפורשת, הוראה מפורשת."},
+  {w:"explore",he:"לחקור, ללמוד",s:"Scientists continue to explore the deep ocean floor.",t:"EX-PLORE — PLORE ~ FLOOR. ללכת לרצפה (floor) של האוקיינוס = לחקור."},
+  {w:"exposure",he:"חשיפה",s:"Prolonged exposure to UV rays can cause skin cancer.",t:"EX-POSURE — POSE = תנוחה. להציג את עצמך (pose) בחוץ = חשיפה."},
+  {w:"exquisite",he:"מצוין / חד, מעודן, אנין",s:"The jeweler created an exquisite diamond necklace.",m:"1) מצוין 2) חד, מעודן, אנין",t:"EX-QUISITE — QUITE = ממש. ממש ממש יפה ומושלם = exquisite."},
+  {w:"extend",he:"להאריך, להרחיב",s:"The deadline was extended by two additional weeks.",t:"EX-TEND — TEND = לנטות. לנטות החוצה = להאריך, להרחיב."},
+  {w:"extension",he:"שלוחה",s:"She requested a one-week extension on her assignment.",t:"מ-extend. הארכה = extension. שלוחה = המשך."},
+  {w:"exterior",he:"חיצוני",s:"The exterior of the building was painted white last summer.",t:"EXTER-IOR — EX = בחוץ. החלק שבחוץ = exterior. הפוך: interior = פנימי."},
+  {w:"external",he:"חיצוני",s:"An external auditor reviewed the company's finances.",t:"EXTERN-AL — EX = חוץ. חיצוני = external. intern = פנימי."},
+  {w:"extinction",he:"הכחדה",s:"The dodo bird was hunted to extinction in the 17th century.",t:"EXTINCT — כבוי (extinguish = לכבות). להכחיד = לכבות מין שלם."},
+  {w:"extract",he:"לתמצת, להפיק",s:"Scientists extracted DNA samples from the ancient fossil.",t:"EX-TRACT — TRACT = לגרור. לגרור החוצה = להוציא, לתמצת."},
+  {w:"factor",he:"גורם",s:"Diet is an important factor in preventing heart disease.",t:"FACTOR — נשמע כמו 'פקטור' — גורם במתמטיקה וגם בחיים."},
+  {w:"favor",he:"טובה / להעדיף",s:"Could you do me a favor and watch my bag for a minute?",m:"1) טובה 2) להעדיף",t:"FAVOR — FAVORITE = אהוב. לעשות טובה למי שאתה אוהב = favor."},
+  {w:"favored",he:"מועדף",s:"The favored team lost in an unexpected upset.",t:"מ-favor. FAVORED = מועדף, האהוב."},
+  {w:"fight/fought",he:"לריב, רב",s:"She fought hard to keep her business alive during the recession.",t:"FIGHT = ריב. FOUGHT = עבר של fight. F-IGHT ~ MIGHT = כוח. ריב = קרב."},
+  {w:"figure",he:"גזרה, צורה / ספרה, מספר / דמות / לחשב, להסיק",s:"He is a key political figure in the region.",m:"1) גזרה, צורה 2) ספרה, מספר 3) דמות 4) לחשב, להסיק",t:"FIGURE — 4 משמעויות! דמות, מספר, צורה, ולחשב. figure out = להבין."},
+  {w:"flat",he:"שטוח / דירה",s:"She rents a small flat in the center of London.",m:"1) שטוח 2) דירה (בבריטית)",t:"FLAT — שטוח = flat. בבריטניה דירה = flat (קומה שטוחה)."},
+  {w:"flew",he:"עף",s:"The eagle flew over the canyon without flapping its wings.",t:"FLEW — עבר של fly. F-LIED? לא — FLEW! עף = flew."},
+  {w:"fly",he:"זבוב / לעוף",s:"A fly landed on the birthday cake right before the photos.",m:"1) זבוב 2) לעוף",t:"FLY — זבוב עף (fly). שתי משמעויות אחת לשנייה!"},
+  {w:"foil",he:"לסכל",s:"The police managed to foil the robbery just in time.",t:"FOIL — נייר כסף (foil) עוצר הכל = לסכל תוכנית."},
+  {w:"forerunner",he:"שליח, חלוץ, מבשר / אות, סימן מבשר",s:"The Wright brothers' plane was a forerunner of modern aviation.",m:"1) שליח, חלוץ, מבשר 2) אות, סימן מבשר",t:"FORE-RUNNER — FORE = לפני. RUNNER = רץ. מי שרץ לפניך = מבשר."},
+  {w:"fossil",he:"מאובן",s:"The fossil was identified as a 70-million-year-old dinosaur bone.",t:"FOSSIL — נשמע כמו 'פוסיל' — מאובן. מונח שנכנס לעברית."},
+  {w:"genius",he:"גאון",s:"Mozart was considered a musical genius from a very young age.",t:"GENIUS — נשמע כמו 'גיניוס' — גאון. זהה כמעט לעברית!"},
+  {w:"gentle",he:"עדין",s:"She spoke in a gentle voice so as not to startle the baby.",t:"GENTLE — GENTLEMAN = ג'נטלמן = עדין ומנומס. gentle = עדין."},
+  {w:"genuine",he:"אמיתי, מקורי",s:"The antique dealer confirmed the vase was genuine.",t:"GENUINE — GEN-UINE ~ GENE. גנטי = מקורי מהטבע = אמיתי."},
+  {w:"grant",he:"להעניק, מענק",s:"She was granted a full scholarship to study abroad.",m:"להעניק / מענק",t:"GRANT — GREAT = גדול. לתת מתנה גדולה = להעניק מענק."},
+  {w:"guard",he:"שומר, לשמור",s:"A security guard checked everyone's ID at the entrance.",m:"שומר / לשמור",t:"GUARD — נשמע כמו 'גארד' — שומר. bodyguard = שומר ראש."},
+  {w:"halt",he:"לעצור, להפסיק, עצירה",s:"The officer raised his hand and ordered the vehicle to halt.",t:"HALT — H-ALT. ALT = עצור (כמו Ctrl+Alt+Delete). עצור = halt!"},
+  {w:"handle",he:"להתמודד",s:"She knows exactly how to handle difficult clients.",t:"HANDLE — ידית = handle. מי שאוחז בידית שולט = מתמודד."},
+  {w:"harmful",he:"מזיק",s:"Excessive screen time can be harmful to children's eyesight.",t:"HARM + FUL — HARM = נזק. מלא נזק = מזיק."},
+  {w:"harmless",he:"שאינו מזיק",s:"The spider looked frightening but was completely harmless.",t:"HARM + LESS — ללא נזק = שאינו מזיק."},
+  {w:"hazardous",he:"מסוכן",s:"Working with hazardous chemicals requires proper protective gear.",t:"HAZARD — נשמע כמו 'הזארד' = סכנה. hazardous = מסוכן."},
+  {w:"hectic",he:"קדחתני",s:"The last week before the deadline was incredibly hectic.",t:"HECTIC — נשמע כמו 'הקטיק' — קדחתני, לחוץ, עמוס."},
+  {w:"heir",he:"יורש",s:"As the eldest son, he was the natural heir to the throne.",t:"HEIR — נשמע כמו 'אייר' (air). יורש 'יורש' את האויר של הוריו כשימותו."},
+  {w:"heredity",he:"תורשה",s:"Heredity plays a major role in determining a person's health risks.",t:"HERE-DITY — HERE = כאן. מה שנמצא כאן מדור לדור = תורשה."},
+  {w:"hospital",he:"בית חולים",s:"She spent three days in hospital after the surgery.",t:"HOSPITAL — HOSPIT ~ HOST = מארח. בית חולים 'מארח' חולים."},
+  {w:"hospitalize",he:"לאשפז",s:"The doctor decided to hospitalize the patient overnight for observation.",t:"מ-hospital. לאשפז = להכניס לבית חולים."},
+  {w:"hunger",he:"רעב",s:"Millions of children around the world suffer from hunger.",t:"HUNGER — H-UNGER ~ ANGER = כעס. כשרעב אתה כועס! 'Hangry' = hungry + angry."},
+  {w:"ideal",he:"אידיאל, אידיאלי",s:"This apartment is ideal for a young couple just starting out.",t:"IDEAL — נשמע כמו 'אידיאל' — מושלם. זהה לעברית!"},
+  {w:"immense",he:"כביר, עצום",s:"The immense size of the stadium took her breath away.",t:"IM-MENSE — MENSE ~ MEASURE. אי אפשר למדוד כמה גדול = עצום."},
+  {w:"immigrate",he:"להגר",s:"His family immigrated to Canada from Poland in 1923.",t:"IM-MIGRATE — MIGRATE = לנדוד. לנדוד לתוך (im) ארץ חדשה = להגר."},
+  {w:"impulse",he:"דחף",s:"She bought the shoes on impulse and regretted it later.",t:"IM-PULSE — PULSE = דופק. דופק פתאומי = דחף ספונטני."},
+  {w:"impulsively",he:"ללא שיקול דעת",s:"He quit his job impulsively without having another one lined up.",t:"מ-impulse. ללא שיקול דעת = impulsively."},
+  {w:"in favor of",he:"לטובת",s:"Three members voted in favor of the new proposal.",t:"IN FAVOR OF — בעד, לטובת. FAVOR = חסד, טוב. פשוט!"},
+  {w:"incentive",he:"תמריץ",s:"The bonus was used as an incentive to boost productivity.",t:"INCENT-IVE — INCITE = לעורר. מה שמעורר אותך לעשות = תמריץ."},
+  {w:"incidence",he:"כמות, הִקָּרוּת",s:"The incidence of flu peaks every winter season.",t:"IN-CIDENCE — INCIDENT = אירוע. כמה פעמים קורה האירוע = שכיחות."},
+  {w:"indifference",he:"אדישות",s:"His indifference to the problem frustrated everyone around him.",t:"IN-DIFFER-ENCE — לא מבחין הבדל (differ) = לא אכפת = אדישות."},
+  {w:"infinite",he:"אינסופי",s:"The universe is thought to be infinite in size.",t:"IN-FINITE — FINITE = סופי. הפוך = אינסופי."},
+  {w:"innate",he:"מולד",s:"She had an innate ability to understand people's emotions.",t:"IN-NATE — NATE ~ NATIVE = ילידי. מה שנולדת איתו = מולד."},
+  {w:"inner",he:"פנימי",s:"The yoga practice helped her connect with her inner self.",t:"INNER — IN = בפנים. INNER = יותר בפנים. פנימי."},
+  {w:"inquire",he:"לתשאל",s:"Please inquire at the reception desk for further details.",t:"IN-QUIRE — QUERY = שאלה. לשאול שאלה (query) = לתשאל."},
+  {w:"inquiry",he:"חקירה",s:"A formal inquiry was launched into the cause of the disaster.",t:"מ-inquire. חקירה = inquiry."},
+  {w:"insist",he:"להתעקש",s:"She insisted on paying the full bill herself.",t:"IN-SIST — SIT = לשבת. לשבת (sit) בעמדתך = להתעקש."},
+  {w:"inspiration",he:"השראה",s:"Her life story served as inspiration for millions of people.",t:"INSPIRE — נשים = לנשום פנימה (inspire). לנשום רעיון = השראה."},
+  {w:"inspiring",he:"נותן השראה",s:"His speech was one of the most inspiring I have ever heard.",t:"מ-inspiration. נותן השראה = inspiring."},
+  {w:"interior",he:"פנימי",s:"The interior of the palace was decorated with gold and marble.",t:"INTER-IOR — INTER = בין, בפנים. הפנים = interior. הפוך: exterior."},
+  {w:"interrupt",he:"להפריע",s:"Please do not interrupt while I am speaking.",t:"INTER-RUPT — RUPT = לשבור. לשבור (rupt) את הזרם = להפריע."},
+  {w:"intersection",he:"צומת, הצטלבות",s:"The accident happened at a busy intersection near the school.",t:"INTER-SECTION — חיתוך (section) בין (inter) שתי דרכים = צומת."},
+  {w:"intervene",he:"להתערב",s:"The teacher intervened when the argument became too aggressive.",t:"INTER-VENE — VENE ~ COME. לבוא (come) בין (inter) שני צדדים = להתערב."},
+  {w:"intervention",he:"התערבות",s:"Early intervention is critical in treating childhood autism.",t:"מ-intervene. התערבות = intervention."},
+  {w:"invent",he:"להמציא",s:"Who invented the telephone? Alexander Graham Bell.",t:"IN-VENT — VENT = פתח. לפתוח פתח חדש (vent) בעולם = להמציא."},
+  {w:"inventor",he:"ממציא",s:"Thomas Edison was one of the most prolific inventors in history.",t:"מ-invent. ממציא = inventor."},
+  {w:"inventory",he:"מצאי",s:"The manager conducted a full inventory count at year's end.",t:"INVENT-ORY — נשמע כמו 'אינוונטורי'. רשימת כל מה שיש = מצאי."},
+  {w:"invisible",he:"בלתי נראה",s:"The spy wore a special suit designed to make him virtually invisible.",t:"IN-VISIBLE — VISIBLE = נראה. הפוך = בלתי נראה."},
+  {w:"invite",he:"להזמין",s:"They decided to invite all their neighbors to the housewarming party.",t:"IN-VITE — VITE ~ VIP. להכניס ל'רשימת ה-VIP' = להזמין."},
+  {w:"Jew",he:"יהודי",s:"He was proud to identify as a Jew and observe the holidays.",t:"JEW — יהודי. פשוט."},
+  {w:"kind",he:"סוג / טוב לב, אדיב, נעים",s:"What kind of music do you enjoy the most?",m:"1) סוג 2) טוב לב, אדיב",t:"KIND — KIND = סוג. KIND = נחמד. 'מה הסוג שלך?' ו'אתה נחמד'."},
+  {w:"landmark",he:"אבן דרך",s:"The Eiffel Tower is perhaps the world's most famous landmark.",t:"LAND-MARK — סימן (mark) על האדמה (land) = אבן דרך, מבנה מפורסם."},
+  {w:"landscape",he:"נוף",s:"The mountain landscape was so beautiful it looked like a painting.",t:"LAND-SCAPE — LAND = אדמה. SCAPE = נוף. נוף הקרקע = landscape."},
+  {w:"lean",he:"להישען",s:"He leaned against the wall and waited quietly.",t:"LEAN — LEAN = רזה, נטוי. כשאתה רזה (lean) קל להישען לצד."},
+  {w:"legible",he:"קריא",s:"Make sure your handwriting is legible before handing in the exam.",t:"LEGI-BLE — LEGI ~ LEGAL. מסמך חוקי (legal) חייב להיות קריא."},
+  {w:"lens",he:"עדשה",s:"The camera's telephoto lens allowed him to shoot from far away.",t:"LENS — נשמע כמו 'לנס' — עדשה. זהה כמעט למונח הטכני."},
+  {w:"license",he:"רישיון / לאשר, להתיר",s:"You need a license to practice medicine in this country.",m:"1) רישיון 2) לאשר, להתיר",t:"LICENSE — נשמע כמו 'ליסנס' = רישיון. זהה כמעט לעברית!"},
+  {w:"lifetime",he:"תקופת החיים, במשך החיים",s:"This is the opportunity of a lifetime — don't miss it.",t:"LIFE + TIME — זמן (time) החיים (life) = תקופת החיים."},
+  {w:"literary",he:"ספרותי",s:"She had a deep interest in literary fiction and poetry.",t:"LITER-ARY — LITER ~ LETTER = אות. של אותיות = ספרותי."},
+  {w:"literate",he:"משכיל, מלומד",s:"A literate society is essential for a functioning democracy.",t:"LITER-ATE — LETTER = אות. מי שיודע אותיות = משכיל, קורא."},
+  {w:"literature",he:"ספרות",s:"She studied English literature for four years at Cambridge.",t:"נשמע כמו 'ליטרטורה' — ספרות. זהה לעברית!"},
+  {w:"load",he:"להעמיס",s:"The workers loaded the truck with heavy crates all morning.",t:"LOAD — LOADED = עמוס. לטעון/להעמיס = to load."},
+  {w:"losing",he:"מפסיד",s:"The team was losing 3–0 with ten minutes left.",t:"LOSE ~ LOOSE = לאבד. losing = מפסיד."},
+  {w:"mail",he:"דואר",s:"I received an important legal letter in the mail today.",t:"MAIL — נשמע כמו 'מייל' — דואר. זהה!"},
+  {w:"mailman",he:"דוור",s:"The mailman rings the bell every morning at 8:30.",t:"MAIL + MAN — איש (man) הדואר (mail) = דוור."},
+  {w:"malnutrition",he:"תת-תזונה",s:"Malnutrition affects millions of children in developing countries.",t:"MAL + NUTRITION — MAL = רע (מלטינית). תזונה רעה = תת-תזונה."},
+  {w:"mate",he:"בן זוג, חבר / להזדווג",s:"He went out for a beer with his mate after work.",m:"1) בן זוג, חבר 2) להזדווג",t:"MATE — MATE = חבר (בבריטית). checkmate = שח-מט (החבר נלכד!)."},
+  {w:"maturity",he:"בגרות",s:"She showed great maturity in how she handled the situation.",t:"MATURE = בוגר. maturity = בגרות."},
+  {w:"mayor",he:"ראש עיר",s:"The mayor announced a new public transport plan this morning.",t:"MAYOR — נשמע כמו 'מֵיֶר' — ראש עיר. מכאן השם 'מאיר' = ראש עיר."},
+  {w:"mediate",he:"לגשר, לתווך",s:"A mediator was brought in to mediate between the two parties.",t:"MEDI-ATE — MEDI = אמצע. לעמוד באמצע בין שני צדדים = לגשר."},
+  {w:"mediocre",he:"בינוני (במובן שלילי)",s:"The film was mediocre at best — nothing special at all.",t:"MEDIO-CRE — MEDIO = אמצע (לטינית). בדיוק באמצע, לא טוב ולא רע = בינוני."},
+  {w:"miserable",he:"אומלל",s:"He was absolutely miserable after losing the match.",t:"MISER-ABLE — MISER = קמצן עצוב. כמו 'מיזרי' (Misery) של סטיבן קינג = אומלל."},
+  {w:"moist",he:"לחות",s:"The chocolate cake was dense and perfectly moist.",t:"MOIST — נשמע כמו 'מואיסט' — לח. קרם לחות = moisturizer."},
+  {w:"moral",he:"מוסר",s:"The story's moral is that honesty always pays off in the end.",t:"MORAL — נשמע כמו 'מוראל' — מוסר. זהה כמעט לעברית!"},
+  {w:"morale",he:"מורל",s:"The coach's speech lifted the team's morale before the final.",t:"MORALE — נשמע כמו 'מוראל' — רוח לוחמים. מורל גבוה = fighting spirit."},
+  {w:"necessary",he:"הכרחי",s:"It is necessary to bring two forms of ID to the appointment.",t:"NECES-SARY — NE-CESSE ~ ACCESS. גישה (access) שאי אפשר בלעדיה = הכרחי."},
+  {w:"neglect",he:"להזניח, הזנחה",s:"The garden was neglected for years and became completely overgrown.",m:"להזניח / הזנחה",t:"NEG-LECT — NEG = שלילי. לא לאסוף (lect ~ collect) = להזניח."},
+  {w:"negligence",he:"הזנחה, רשלנות",s:"The accident was caused by the mechanic's negligence.",t:"מ-neglect. רשלנות = negligence."},
+  {w:"nocturnal",he:"לילי",s:"Bats and owls are nocturnal creatures that sleep during the day.",t:"NOC-TURNAL — NOCT = לילה (לטינית). NOCTURNE = מנגינת לילה. לילי."},
+  {w:"noon",he:"צהריים (12:00)",s:"Let's meet for lunch at noon.",t:"NOON — 12:00. N-O-O-N — סימטרי כמו השמש בצהריים שבדיוק באמצע!"},
+  {w:"notable",he:"נכבד",s:"She is a notable figure in the world of contemporary art.",t:"NOTE + ABLE — ראוי לרשום (note) עליו = נכבד."},
+  {w:"notice",he:"לשים לב / התראה",s:"Did you notice the new sign above the entrance?",m:"1) לשים לב 2) התראה",t:"NOTICE — NOTE = לרשום. לרשום במוחך = לשים לב."},
+  {w:"notify",he:"להודיע, ליידע",s:"Please notify us 48 hours in advance if you need to cancel.",t:"NOTIFY — NOTE + FY. להפוך מידע ל'נוט' = להודיע."},
+  {w:"obedience",he:"ציות",s:"Dogs are trained through reward-based obedience techniques.",t:"OBEY + DIENCE. OBEY = לציית. obedience = ציות."},
+  {w:"obey",he:"לציית",s:"Soldiers are trained to obey orders without question.",t:"O-BEY — BEY = מנהיג טורקי עתיק. לציית למנהיג = obey."},
+  {w:"objective",he:"אוביקטיבי",s:"A good journalist should always remain objective.",t:"OBJECT-IVE — OBJECT = חפץ. להסתכל על הדברים כ'חפצים' ללא רגש = אובייקטיבי."},
+  {w:"obstacle",he:"מכשול",s:"The biggest obstacle to her success was her own self-doubt.",t:"OB-STACLE — STACLE ~ STACK = ערימה. ערימת בעיות בדרך = מכשול."},
+  {w:"offshore",he:"חו\"ל",s:"The company registered offshore to minimize its tax burden.",t:"OFF + SHORE — מחוץ לחוף (shore). חברות שנרשמות 'מחוץ לחוף' = בחו\"ל."},
+  {w:"orbit",he:"לחוג, להסתובב",s:"The International Space Station orbits Earth every 90 minutes.",t:"ORBIT — נשמע כמו 'ארביט' — מסלול מעגלי. ORBIT = לחוג סביב."},
+  {w:"orient",he:"להתמצא",s:"It took a few minutes to orient herself in the unfamiliar city.",t:"ORIENT = המזרח. להתמצא = לדעת איפה המזרח ואיפה המערב."},
+  {w:"oriented",he:"מכוון, מונחה",s:"The program is career-oriented and focuses on practical skills.",t:"מ-orient. goal-oriented = מוכוון מטרה."},
+  {w:"outer",he:"חיצוני",s:"The outer shell of the rocket burns up during re-entry.",t:"OUT + ER — יותר בחוץ = חיצוני. inner/outer = פנימי/חיצוני."},
+  {w:"outline",he:"תוואי, מתאר, קווים כלליים",s:"Please outline your main argument before writing the full essay.",t:"OUT + LINE — קו (line) מבחוץ = קו מתאר. להתוות = לסרטט קווים."},
+  {w:"overlooked",he:"העלים עין",s:"The manager overlooked several critical errors in the report.",t:"OVER + LOOK — לראות (look) מעל ראשו = להתעלם בכוונה."},
+  {w:"parallel",he:"מקביל",s:"The two investigations ran parallel to each other.",t:"PARALLEL — נשמע כמו 'פרלל' — קווים מקבילים. זהה!"},
+  {w:"party",he:"מפלגה / מסיבה",s:"Which party won the most seats in the election?",m:"1) מפלגה 2) מסיבה",t:"PARTY — מסיבה = party. מפלגה = קבוצת אנשים עם מסיבה משלה!"},
+  {w:"pattern",he:"דוגמה",s:"Scientists identified a clear pattern in the spread of the disease.",t:"PATTERN — נשמע כמו 'פטרן' — תבנית, דוגמה. זהה!"},
+  {w:"penned",he:"כָּתַב",s:"The letter was penned by hand on elegant stationery.",t:"PEN + NED — עט (pen). כתב בעט = penned."},
+  {w:"perceive",he:"להבחין, לראות",s:"How you perceive a situation affects how you respond to it.",t:"PER-CEIVE — RECEIVE. לקבל (receive) מידע דרך החושים = להבחין."},
+  {w:"perform",he:"לבצע, להציג",s:"She performed the surgery in under two hours.",t:"PER-FORM — לתת צורה (form) לאירוע = לבצע, להציג."},
+  {w:"performance",he:"ביצוע / הופעה",s:"His performance in the final exam was outstanding.",m:"1) ביצוע 2) הופעה",t:"מ-perform. ביצוע/הופעה = performance. Performance review = ביקורת ביצועים."},
+  {w:"performer",he:"מבצע, מציג",s:"The street performer attracted a crowd of over 200 people.",t:"מ-perform. מבצע = performer."},
+  {w:"permission",he:"רשות, היתר",s:"You need written permission from your parents to attend.",t:"PER-MISSION — MISSION = משימה. לתת לך לבצע משימה = לתת רשות."},
+  {w:"permit",he:"אישור, רישיון / להרשות",s:"You need a building permit before starting construction.",m:"1) אישור, רישיון 2) להרשות",t:"PER-MIT — MIT ~ SUBMIT. לאפשר הגשה = להרשות."},
+  {w:"persuade",he:"לשכנע",s:"She tried to persuade him to apply for the promotion.",t:"PER-SUADE — SUADE ~ SWEET = מתוק. לדבר בצורה מתוקה עד שמשכנע."},
+  {w:"persuasion",he:"שכנוע",s:"After much persuasion, he finally agreed to come.",t:"מ-persuade. שכנוע = persuasion."},
+  {w:"piece",he:"יצירה / חתיכה, חלק",s:"He played a beautiful piano piece at the recital.",m:"1) יצירה 2) חתיכה, חלק",t:"PIECE — P-IECE ~ PIZZA. כל חתיכת פיצה = piece!"},
+  {w:"pipe",he:"צינור",s:"A burst water pipe flooded the entire basement.",t:"PIPE — נשמע כמו 'פייפ'. צינור = pipe. pipeline = צנרת."},
+  {w:"plausible",he:"סביר, מתקבל על הדעת",s:"His excuse seemed plausible at first, but later fell apart.",t:"PLAUS-IBLE — PLAUS ~ APPLAUSE = מחיאות כפיים. משהו שמרוויח מחיאות = סביר, מקובל."},
+  {w:"plot",he:"עלילה / חלקה / להכין תרשים / לזמום",s:"The plot of the novel involves three generations of one family.",m:"1) עלילה 2) חלקת אדמה 3) להכין תרשים 4) לזמום",t:"PLOT — 4 משמעויות! עלילה בסרט, חלקת קרקע, תרשים, ומזימה. הכל קשור לתכנון."},
+  {w:"poacher",he:"מסיג גבול, צייד לא מורשה",s:"The poacher was arrested with three illegally hunted elephants.",t:"POACH — לבשל ביצה (poached egg). לקחת מה שלא שלך כמו גנב מהמטבח."},
+  {w:"practical",he:"מעשי",s:"She gave practical advice that was actually useful.",t:"PRACT-ICAL — PRACTICE = תרגול. מי שמתרגל = מעשי."},
+  {w:"practice",he:"לתרגל, תרגול",s:"Daily practice is the only way to improve your language skills.",t:"PRACTICE — PRACTICAL = מעשי. תרגול = practice. זהה כמעט לעברית!"},
+  {w:"prescribe",he:"לרשום מרשם",s:"The doctor prescribed rest and plenty of fluids.",t:"PRE-SCRIBE — SCRIBE = כותב. לכתוב (scribe) לפני (pre) = לרשום מרשם."},
+  {w:"prescription",he:"מרשם",s:"The pharmacist asked to see his prescription.",t:"מ-prescribe. מרשם = prescription. נשמע כמו 'פרסקריפשן'."},
+  {w:"preserve",he:"לשמר",s:"The treaty aims to preserve the natural habitat of endangered species.",t:"PRE-SERVE — SERVE = לשרת. לשרת (serve) לפני שמתקלקל = לשמר."},
+  {w:"pretext",he:"אמתלה, תואנה",s:"He used a work emergency as a pretext to avoid the family dinner.",t:"PRE-TEXT — לכתוב (text) לפני (pre) = להכין תירוץ מראש = אמתלה."},
+  {w:"prevent",he:"למנוע",s:"Regular exercise can help prevent heart disease.",t:"PRE-VENT — לפני (pre) שיוצא דרך פתח (vent) = למנוע."},
+  {w:"prevention",he:"מניעה",s:"Prevention is always better than cure.",t:"מ-prevent. מניעה = prevention."},
+  {w:"previous",he:"קודם",s:"In her previous role, she managed a team of 50 people.",t:"PREVI-OUS — PREVIEW = תצוגה מקדימה. מה שבא לפני = קודם."},
+  {w:"probable",he:"סביר, מתקבל על הדעת",s:"The probable cause of the accident was driver fatigue.",t:"PROB-ABLE — PROBE = לבדוק. אחרי בדיקה = סביר. probably = כנראה."},
+  {w:"probably",he:"כנראה, קרוב לוודאי",s:"She will probably arrive sometime around seven.",t:"מ-probable. כנראה = probably."},
+  {w:"process",he:"לעכל, לעבד / תהליך",s:"It takes time to process large amounts of information.",m:"1) לעכל, לעבד 2) תהליך",t:"PRO-CESS — GO FORWARD (pro) = להתקדם בשלבים = תהליך."},
+  {w:"prohibit",he:"לאסור, למנוע",s:"Smoking is strictly prohibited throughout the entire building.",t:"PRO-HIBIT — HIBIT ~ INHIBIT = לעכב. לעצור לגמרי = לאסור."},
+  {w:"project",he:"לתכנן / פרוייקט, מיזם / להשליך, להקרין",s:"She led a major research project over two years.",m:"1) לתכנן 2) פרויקט, מיזם 3) להקרין",t:"PROJECT — נשמע כמו 'פרויקט' — זהה! מיזם, להקרין, לתכנן."},
+  {w:"promote",he:"לקדם",s:"She was promoted to director after just three years.",t:"PRO-MOTE — MOTE ~ MOTION = תנועה. להניע קדימה = לקדם."},
+  {w:"promotion",he:"קידום",s:"He celebrated his promotion with a dinner for the whole team.",t:"מ-promote. קידום = promotion."},
+  {w:"prompted",he:"הביא לידי",s:"The leak prompted an immediate government investigation.",t:"PROMPT = מהיר + לעורר. prompted = גרם ל, עורר."},
+  {w:"proponent",he:"תומך",s:"She is a strong proponent of renewable energy sources.",t:"PRO-PONENT — PRO = בעד. מי שבעד משהו = תומך."},
+  {w:"proportion",he:"שיעור, מידה",s:"A large proportion of the budget was spent on marketing.",t:"PRO-PORTION — PORTION = חלק. היחס של חלק לשלם = פרופורציה."},
+  {w:"prosperity",he:"צמיחה, שגשוג",s:"The 1990s were a period of great prosperity in the US.",t:"PROSPER = לשגשג. prosperity = שגשוג. נשמע כמו 'פרוספריטי'."},
+  {w:"prosperous",he:"משגשג, מצליח",s:"The city grew into one of the most prosperous in the region.",t:"מ-prosper. משגשג = prosperous."},
+  {w:"pump",he:"משאבה, לשאוב",s:"The heart is essentially a pump that keeps blood circulating.",t:"PUMP — נשמע כמו 'פאמפ' — משאבה. pump iron = להרים משקולות (לשאוב)."},
+  {w:"pursue",he:"לרדוף",s:"She decided to pursue a career in environmental law.",t:"PUR-SUE — SUE = לתבוע. לתבוע/לרדוף אחר משהו = pursue."},
+  {w:"pursuit",he:"מרדף",s:"The pursuit of excellence drives the best athletes.",t:"מ-pursue. מרדף = pursuit. in pursuit of = ברדיפה אחרי."},
+  {w:"quantify",he:"לכמת",s:"It is difficult to quantify the emotional impact of a great book.",t:"QUANT-IFY — QUANTITY = כמות. לכמת = לתת מספרים = להפוך לכמות."},
+  {w:"quantity",he:"כמות",s:"Quality is more important than quantity.",t:"QUANT-ITY — QUANT = כמה. כמות = quantity. quality vs quantity."},
+  {w:"radically",he:"באופן קיצוני",s:"Technology has radically changed how we communicate.",t:"RADIC-ALLY — RADICAL = קיצוני. radically = באופן קיצוני."},
+  {w:"rank",he:"דרגה",s:"She reached the rank of general at age 45.",t:"RANK — נשמע כמו 'ראנק' — דרגה. rank = מקום בסולם. top-ranked = מדורג בראש."},
+  {w:"ray",he:"קרן, אלומת אור",s:"A single ray of sunlight broke through the heavy clouds.",t:"RAY — נשמע כמו 'ריי' = קרן. ray of light = קרן אור."},
+  {w:"razor",he:"סכין גילוח",s:"He cut himself while shaving with a disposable razor.",t:"RAZOR — נשמע כמו 'ריזור' — סכין גילוח. razor-sharp = חד כתער."},
+  {w:"rear",he:"אחורי / לטפח, לגדל",s:"The rear door of the building is always locked after 6pm.",m:"1) אחורי 2) לטפח, לגדל",t:"REAR — אחורי = rear. to rear children = לגדל ילדים (לדחוף מאחור קדימה)."},
+  {w:"reconcile",he:"להתפייס",s:"After years of conflict, they finally reconciled.",t:"RE-CONCILE — RE = מחדש. CONCILE ~ COUNCIL = מועצה. לכנס מחדש = להתפייס."},
+  {w:"reform",he:"שינוי, רפורמה",s:"The government introduced sweeping educational reforms.",t:"RE-FORM — לתת צורה (form) מחדש (re) = רפורמה. נשמע כמו 'רפורמה' בעברית!"},
+  {w:"reinvigorate",he:"לרענן, להמריץ מחדש",s:"The new coach reinvigorated the struggling team.",t:"RE + INVIGORATE — VIGOR = כוח. להחזיר כוח (vigor) מחדש = לרענן."},
+  {w:"relationship",he:"מערכת יחסים",s:"A healthy relationship requires trust and open communication.",t:"RELATE + SHIP — ספינה (ship) שמחברת שני אנשים = מערכת יחסים."},
+  {w:"religious",he:"דתי",s:"She is deeply religious and attends services every week.",t:"RELIGI-OUS — RELIGION = דת. religious = דתי."},
+  {w:"remainder",he:"שארית",s:"She spent the remainder of the afternoon reading in the garden.",t:"RE-MAINDER — REMAIN = להישאר. מה שנשאר = שארית."},
+  {w:"renovate",he:"לחדש, לשפץ",s:"They spent two years renovating the old farmhouse.",t:"RENO-VATE — RENEW + VATE. NOVA = חדש (לטינית). לחדש = לשפץ."},
+  {w:"respective",he:"שייך בהתאמה",s:"Each student returned to their respective classrooms.",t:"RESPECT-IVE — RESPECT = כבוד. כל אחד במקום המכובד שלו = בהתאמה."},
+  {w:"respectively",he:"בהתאמה",s:"Tom and Lisa scored 92 and 87 respectively.",t:"מ-respective. בהתאמה = respectively. לכל אחד מה שמגיע לו."},
+  {w:"restrict",he:"להגביל",s:"The new policy restricts access to social media during school hours.",t:"RE-STRICT — STRICT = קפדני. להיות קפדני (strict) כלפי = להגביל."},
+  {w:"restriction",he:"הגבלה",s:"There are strict speed restrictions on this section of the highway.",t:"מ-restrict. הגבלה = restriction."},
+  {w:"retire",he:"לפרוש",s:"He plans to retire at 65 and travel the world.",t:"RE-TIRE — TIRE = לייגע. כשייגעת מספיק (tired) = פורש."},
+  {w:"revoke",he:"לבטל, לשלול",s:"His driving license was revoked following the third offense.",t:"RE-VOKE — VOKE ~ VOCAL. לבטל את הקול (voice) של משהו = לשלול."},
+  {w:"reward",he:"פרס, לתגמל",s:"Hard work should always be rewarded.",t:"RE-WARD — WARD = שמור. לשמור (ward) בחזרה = לתגמל."},
+  {w:"ritual",he:"טקס, פולחן",s:"Morning coffee had become a sacred daily ritual for her.",t:"RITUAL — נשמע כמו 'ריטואל' — טקס. זהה!"},
+  {w:"rough",he:"קשה, מחוספס",s:"The sea was rough during the storm.",t:"ROUGH — נשמע כמו 'ראף'. rough road = דרך מחוספסת. rough times = זמנים קשים."},
+  {w:"rudimentary",he:"יסודי, בסיסי",s:"She had only rudimentary knowledge of Spanish.",t:"RUDIMENT-ARY — RUDI ~ CRUDE (גס, בסיסי). יסודות = rudiments."},
+  {w:"sacred",he:"קדוש",s:"The site is considered sacred by three major religions.",t:"SACRED — S-ACRED ~ SECRET = סוד. הקדוש שמור כסוד = sacred."},
+  {w:"sacrifice",he:"להקריב, קורבן",s:"She sacrificed her career to raise her children.",t:"SACRI-FICE — SACRI ~ SACRED = קדוש. FICE ~ OFFICE. קורבן לאלים = להקריב."},
+  {w:"sake",he:"תועלת, עניין",s:"He kept quiet for the sake of keeping the peace.",t:"FOR THE SAKE OF — למען, בשביל. for goodness sake! = לעזאזל!"},
+  {w:"screen",he:"לסרוק / מסך, צג, וילון / לסנן",s:"Doctors screen all patients for high blood pressure.",m:"1) לסרוק 2) מסך, צג 3) לסנן",t:"SCREEN — 3 משמעויות! מסך של מחשב, לסנן אנשים, ולסרוק לרפואה. הכל קשור למראה."},
+  {w:"seek/sought",he:"לבקש / לחפש, חיפש",s:"She sought advice from a lawyer before signing the contract.",m:"1) לבקש 2) לחפש, חיפש",t:"SEEK = לחפש (הווה). SOUGHT = חיפש (עבר). hide and seek = מחבואים!"},
+  {w:"seismic",he:"סייסמי (קשור לרעידות אדמה)",s:"The seismic activity in the region has increased significantly.",t:"SEISM-IC — SEISMO = רעידת אדמה (יוונית). נשמע כמו 'סייסמי' — רעידות אדמה."},
+  {w:"series",he:"סדרה",s:"She watched the entire series in one weekend.",t:"SERIES — נשמע כמו 'סיריז' — סדרה. Netflix series = סדרה. זהה!"},
+  {w:"settle",he:"להתיישב / להסדיר",s:"They eventually settled in a small town near the coast.",m:"1) להתיישב 2) להסדיר",t:"SETTLE — settle down = להתיישב. settle a dispute = ליישב סכסוך."},
+  {w:"severe",he:"חמור",s:"She suffered severe injuries in the accident.",t:"SEVERE — SE-VERE ~ SEVERE cold = קור עז. נשמע כמו 'סיוויר' — חמור, קשה."},
+  {w:"shape",he:"צורה, לעצב (צורה)",s:"Our environment shapes our personality from a young age.",t:"SHAPE — נשמע כמו 'שייפ' — צורה. 'in shape' = בכושר. to shape = לעצב."},
+  {w:"shift",he:"משמרת / להזיז",s:"She works the night shift three times a week.",m:"1) משמרת 2) להזיז",t:"SHIFT — SHIFT KEY = מקש שמשנה. shift = לשנות מקום, משמרת עבודה."},
+  {w:"shiny",he:"נוצץ, בוהק",s:"She polished the car until it was perfectly shiny.",t:"SHIN + Y — SHINE = לזרוח. shiny = נוצץ."},
+  {w:"side effect",he:"תופעת לוואי",s:"Nausea is a common side effect of this medication.",t:"SIDE + EFFECT — אפקט (effect) מהצד (side) = תופעת לוואי."},
+  {w:"simplicity",he:"פשטות",s:"The beauty of good design lies in its simplicity.",t:"SIMPLE + CITY — SIMPLE = פשוט. simplicity = פשטות."},
+  {w:"sketch",he:"שרטוט, איור, סקיצה",s:"She made a quick sketch of the suspect for the police.",t:"SKETCH — נשמע כמו 'סקטש' — סקיצה. זהה כמעט!"},
+  {w:"skyrocket",he:"להאמיר",s:"Housing prices have skyrocketed in the last two years.",t:"SKY + ROCKET — רקטה (rocket) לשמיים (sky) = לעלות בחדות."},
+  {w:"skyscraper",he:"גורד שחקים",s:"The new skyscraper will be the tallest building in the city.",t:"SKY + SCRAPER — לגרד (scrape) את השמיים (sky) = גורד שחקים!"},
+  {w:"sorrow",he:"עצב, צער",s:"Her eyes were filled with sorrow when she received the news.",t:"SORROW — נשמע כמו 'סורוֹ' — עצב. מלנכולי, כבד. sorrow = צער עמוק."},
+  {w:"spark",he:"גיץ, ניצוץ",s:"A single spark can start a wildfire.",t:"SPARK — ניצוץ = spark. SPARK = נשמע כמו 'ספארק' — ניצוץ חשמלי."},
+  {w:"spectacular",he:"מדהים",s:"The fireworks display was absolutely spectacular.",t:"SPECTACLE = מחזה מרהיב. spectacular = מדהים. נשמע כמו 'ספקטקולר'."},
+  {w:"spirit",he:"כוונה, רוח הדברים / רוח רפאים, נפש",s:"The team showed incredible spirit throughout the match.",m:"1) כוונה, רוח הדברים 2) רוח רפאים, נפש",t:"SPIRIT — נשמע כמו 'ספיריט' — רוח. Spirited = נלהב. Spirit = נשמה."},
+  {w:"spiritual",he:"רוחני",s:"She went on a spiritual journey across Southeast Asia.",t:"מ-spirit. רוחני = spiritual."},
+  {w:"spontaneously",he:"ללא תכנון",s:"The audience spontaneously burst into applause.",t:"SPONTAN-EOUS — נשמע כמו 'ספונטני' — ללא תכנון. זהה!"},
+  {w:"stabilize",he:"לייצב",s:"Doctors worked overnight to stabilize the patient's condition.",t:"STABLE = יציב. stabilize = לייצב."},
+  {w:"stable",he:"יציב",s:"The economy remained stable throughout the crisis.",t:"STABLE — אורווה = stable. סוס יציב באורווה = stable."},
+  {w:"steam",he:"אד, לאדות",s:"The old locomotive was powered entirely by steam.",t:"STEAM — נשמע כמו 'סטים' — אד. steaming hot = חם מהביל."},
+  {w:"steamship",he:"אוניית קיטור",s:"The Titanic was the world's most famous steamship.",t:"STEAM + SHIP — ספינה (ship) בקיטור (steam) = אוניית קיטור."},
+  {w:"straightforward",he:"ישיר",s:"The instructions were clear and straightforward.",t:"STRAIGHT + FORWARD — ישר (straight) קדימה (forward) = ישיר, פשוט."},
+  {w:"stream",he:"לזרום, נחל, זרם",s:"A small stream ran through the center of the meadow.",t:"STREAM — נשמע כמו 'סטרים' — זרם. לסטרים = לזרום בווידאו. נחל = stream."},
+  {w:"stricken",he:"מוכה",s:"The earthquake-stricken region received international aid.",t:"STRIKE = להכות. stricken = מוכה. grief-stricken = שרוי בשכול."},
+  {w:"stride",he:"צעד, לצעוד",s:"She walked into the room with confident, long strides.",t:"STRIDE — S-TRIDE ~ PRIDE. לצעוד בגאווה (pride) = stride."},
+  {w:"strife",he:"מאבק, עימות",s:"Years of civil strife left the country deeply divided.",t:"STRIFE — STRIKE ~ STRIFE. שביתה (strike) מובילה לעימות (strife)."},
+  {w:"strike",he:"הכה, התקיף / שביתה",s:"Workers went on strike to demand better pay.",m:"1) הכה, התקיף 2) שביתה",t:"STRIKE — בבייסבול: STRIKE! = החמצה. שביתה = עצירה מכה. להכות = strike."},
+  {w:"stripes",he:"פסים",s:"A zebra's stripes are unique to each individual animal.",t:"STRIPE — פס = stripe. stripes = פסים. Stars and Stripes = דגל ארה\"ב."},
+  {w:"structure",he:"מבנה, לבנות",s:"The structure of the essay was clear and logical.",t:"STRUCT-URE — CONSTRUCT = לבנות. מבנה = structure. נשמע כמו 'סטראקצ'ר'."},
+  {w:"stumble",he:"למעוד",s:"He stumbled on the uneven pavement and nearly fell.",t:"STUMBLE — נשמע כמו 'סטאמבל' — למעוד, להיתקל. stumble upon = לגלות במקרה."},
+  {w:"substitute",he:"תחליף",s:"She used almond milk as a substitute for regular milk.",t:"SUBSTI-TUTE — SUB = תחת. לשים תחת (sub) = תחליף."},
+  {w:"sufficient",he:"מספיק",s:"There was sufficient evidence to proceed with the trial.",t:"SUFFIC-IENT — SUFFICE = להספיק. sufficient = מספיק."},
+  {w:"superfluous",he:"מיותר, עודף",s:"Remove any superfluous words from your essay.",t:"SUPER + FLUOU — SUPER = מעל. FLUOU ~ FLOW = זרם. מעל לנדרש = מיותר."},
+  {w:"surface",he:"פני שטח",s:"The submarine slowly rose to the surface.",t:"SUR-FACE — FACE = פנים. הפנים (face) של מעלה = פני שטח."},
+  {w:"suspect",he:"חשוד (מישהו) / לחשוד",s:"Police arrested a suspect in connection with the robbery.",m:"1) חשוד (אדם) 2) לחשוד",t:"SUS-PECT — SPECT ~ INSPECT. לבדוק (inspect) מתחת לפני השטח = לחשוד."},
+  {w:"suspicious",he:"חשוד (משהו)",s:"The package left outside looked suspicious.",t:"מ-suspect. חשוד (דבר) = suspicious. suspicious behavior = התנהגות חשודה."},
+  {w:"sympathetic",he:"אוהד",s:"The judge was sympathetic to the defendant's difficult circumstances.",t:"SYM-PATHETIC — SYM = יחד. לחוש יחד (sym) עם מישהו = אוהד, אמפתי."},
+  {w:"team",he:"צוות",s:"A successful team requires trust and clear communication.",t:"TEAM — נשמע כמו 'טים' — צוות. Team Israel = נבחרת ישראל."},
+  {w:"tendency",he:"נטייה",s:"She has a tendency to procrastinate when under pressure.",t:"TEND-ENCY — TEND = לנטות. נטייה = tendency."},
+  {w:"terminate",he:"לסיים, לחסל",s:"The company terminated his contract without notice.",t:"TERMIN-ATE — TERMINAL = תחנה סופית. TERMINATE = לסיים (כמו הטרמינטור!)."},
+  {w:"terrain",he:"שטח",s:"The rocky terrain made it difficult to hike.",t:"TERRAIN — נשמע כמו 'טריין' — שטח. TERRA = אדמה (לטינית). terrain = שטח."},
+  {w:"terrify",he:"להפחיד, להבעית",s:"The loud explosion terrified the children.",t:"TERRI-FY — TERROR = אימה. terrify = להפחיד = לגרום טרור."},
+  {w:"theme",he:"נושא",s:"The theme of the conference was sustainable development.",t:"THEME — נשמע כמו 'ת'ים' — נושא. theme song = שיר הנושא."},
+  {w:"threat",he:"איום",s:"Climate change is the biggest threat to biodiversity.",t:"THREAT — THREE + AT. שלוש אצבעות מכוונות אליך = איום!"},
+  {w:"tight",he:"הדוק, לחוץ, צמוד",s:"She was on a tight budget and had to cut every expense.",t:"TIGHT — נשמע כמו 'טייט' — הדוק. tight jeans = ג'ינס צמוד."},
+  {w:"tolerance",he:"סובלנות",s:"A healthy society requires tolerance of different opinions.",t:"TOLER-ANCE — TOLERATE = לסבול. tolerance = סובלנות."},
+  {w:"tolerate",he:"לסבול",s:"She could no longer tolerate his constant interruptions.",t:"TOLER-ATE — TOLERATE ~ TOLERANT. לסבול בסבלנות = tolerate."},
+  {w:"ultimate",he:"מוחלט, סופי",s:"Winning the championship was the ultimate goal.",t:"ULTI-MATE — ULTIMA = אחרון, אולטימטי. ultimate = הכי, מוחלט."},
+  {w:"unbearable",he:"בלתי נסבל",s:"The heat during the summer was absolutely unbearable.",t:"UN + BEAR-ABLE — אי אפשר לשאת (bear) = בלתי נסבל."},
+  {w:"uncountable",he:"אינספור",s:"There are uncountable stars in the universe.",t:"UN + COUNT-ABLE — לא ניתן לספור = אינספור."},
+  {w:"undergo",he:"לעבור, להתנסות, לחוות",s:"The patient had to undergo major surgery.",t:"UNDER + GO — ללכת (go) מתחת (under) לתהליך = לעבור."},
+  {w:"unforgettable",he:"בלתי נשכח",s:"The trip to Japan was truly unforgettable.",t:"UN + FORGET + ABLE — לא ניתן לשכוח = בלתי נשכח."},
+  {w:"unsafe",he:"לא בטוח",s:"The old building was declared unsafe for occupation.",t:"UN + SAFE — לא (un) בטוח (safe) = לא בטוח."},
+  {w:"vain",he:"לשווא / שחצן",s:"All his efforts to repair the relationship proved vain.",m:"1) לשווא 2) שחצן",t:"VAIN — VANITY = יהירות. in vain = לשווא. VAIN ~ VANE = כיוון הרוח שמתהפך = ריק."},
+  {w:"vary",he:"משתנה",s:"Prices vary depending on the season.",t:"VARY — VARIOUS = שונות. vary = להשתנות. variety = מגוון."},
+  {w:"venture",he:"סיכון",s:"He ventured into the unknown territory despite the warnings.",t:"VENTURE — ADVENTURE = הרפתקה. הרפתקה = סיכון. venture capital = הון סיכון."},
+  {w:"verify",he:"לוודא, לאמת",s:"Please verify your identity before accessing the account.",t:"VERI-FY — VERY = מאוד אמיתי. לוודא שמשהו אמיתי = verify."},
+  {w:"versions",he:"גרסאות",s:"The software has gone through many versions since its launch.",t:"VERSION — נשמע כמו 'ורסיה' — גרסה. version 2.0 = גרסה 2.0."},
+  {w:"vessel",he:"כלי שיט",s:"The ancient vessel was discovered on the ocean floor.",t:"VESSEL — נשמע כמו 'ווסל' — כלי שיט. blood vessel = כלי דם."},
+  {w:"village",he:"כפר",s:"She grew up in a small mountain village.",t:"VILLAGE — נשמע כמו 'וילג' — כפר. villager = כפרי."},
+  {w:"virtual",he:"מדומה, וירטואלי",s:"The meeting was held virtually due to travel restrictions.",t:"VIRTUAL — נשמע כמו 'וירטואלי' — זהה! מדומה, לא פיזי."},
+  {w:"virtually",he:"למעשה, בעצם",s:"The new vaccine has virtually eliminated the disease.",t:"מ-virtual. virtually = כמעט, למעשה."},
+  {w:"visual",he:"חזותי",s:"She is a visual learner who understands diagrams better than text.",t:"VISUAL — VISION = ראייה. visual = חזותי. נשמע כמו 'ויזואל'."},
+  {w:"visualize",he:"לדמיין",s:"Try to visualize the finished product before you start building.",t:"VISUAL + IZE — לראות (visual) בדמיון = לדמיין."},
+  {w:"wealthy",he:"עשיר",s:"She donated a large portion of her wealth to charity.",t:"WEALTH + Y — WEALTH = עושר. wealthy = עשיר."},
+  {w:"weigh",he:"לשקול",s:"She carefully weighed all her options before deciding.",t:"WEIGH — WEIGHT = משקל. לשקול = weigh. weigh your options = לשקול אפשרויות."},
+  {w:"weight",he:"משקל",s:"Excess weight can put strain on the heart.",t:"WEIGHT — WEIGH = לשקול. weight = משקל. lose weight = לרדת במשקל."},
+  {w:"wickedly",he:"ברשעות",s:"He smiled wickedly as he revealed his plan.",t:"WICKED + LY — WICKED = רשע (כמו המחזמר Wicked!). wickedly = ברשעות."},
+  {w:"wisdom",he:"חכמה, בינה",s:"With age comes wisdom.",t:"WISDOM — WISE = חכם. wisdom = חכמה. wisdom tooth = שן בינה!"},
+
+  // NEW WORDS
+  {w:"violate",he:"להפר",s:"The company violated several environmental regulations.",t:"VIOL-ATE — VIOLENT = אלים. להפר = לעשות אלימות לחוק.",isNew:true},
+  {w:"major",he:"משמעותי / גדול",s:"She made a major breakthrough in her research.",m:"1) משמעותי 2) גדול, עיקרי",t:"MAJOR — נשמע כמו 'מייג'ר' — מייג'ר = גדול. major key במוזיקה = סולם גדול.",isNew:true},
+  {w:"omit",he:"להשמיט / להחסיר",s:"He omitted several key facts from his report.",m:"1) להשמיט 2) להחסיר",t:"OMIT — O + MIT. EMIT = לשדר. OMIT = לא לשדר, להשמיט.",isNew:true},
+  {w:"determined",he:"החלטי, נחוש, קבוע",s:"She was determined to finish the marathon no matter what.",m:"1) החלטי, נחוש 2) קבוע, נקבע",t:"DE-TERMINED — TERMINAL = סוף. נחוש להגיע לסוף = determined.",isNew:true},
+  {w:"staple",he:"להדק (סיכה)",s:"She stapled the pages together before handing them in.",t:"STAPLE — סיכת הדגה = staple. להדק בסיכה = to staple.",isNew:true},
+  {w:"negotiate",he:"לנהל משא ומתן / להתמקח",s:"They spent three days negotiating the terms of the contract.",m:"1) לנהל משא ומתן 2) להתמקח",t:"NEGOT-IATE — נשמע כמו 'נגוּשיייט' — להתמקח. negotiation = משא ומתן. זהה!",isNew:true},
+  {w:"suppression",he:"דיכוי",s:"The suppression of free speech is a serious human rights violation.",t:"SUP-PRESSION — PRESS = ללחוץ. ללחוץ (press) למטה (sup) = לדכא = דיכוי.",isNew:true},
+  {w:"post",he:"עמוד / עמדה, להציב, לפרסם",s:"She posted the announcement on the company's website.",m:"1) עמוד, תורן 2) עמדה, תפקיד 3) לפרסם, לפרסם",t:"POST — post = לפרסם ברשת, עמוד (מכאן POST כתיב), עמדה. פשוט!",isNew:true},
+  {w:"overlaps",he:"חופף",s:"Her schedule overlaps with mine on Tuesday afternoons.",t:"OVER + LAP — LAP = חיק. לשבת (lap) אחד על השני = לחפוף.",isNew:true},
+  {w:"session",he:"מפגש, התכנסות",s:"The therapy session lasted exactly 50 minutes.",t:"SESSION — נשמע כמו 'סשן' — מפגש. recording session = הקלטה. gym session = אימון.",isNew:true},
+  {w:"sustain",he:"להמשיך, לתחזק, לסבול",s:"She could not sustain the high level of performance for long.",m:"1) להמשיך 2) לתחזק 3) לסבול",t:"SUS-TAIN — CONTAIN = להכיל. לשמור שמשהו יישאר = לתחזק.",isNew:true},
+  {w:"stake",he:"סיכון / יתד",s:"There is a lot at stake in this negotiation.",m:"1) סיכון, מה שעל הכף 2) יתד",t:"STAKE — STEAK = סטייק. יתד בשר על האש! at stake = על הכף = בסיכון.",isNew:true},
+  {w:"exploit",he:"לנצל / להפיק תועלת",s:"The company was accused of exploiting its workers.",m:"1) לנצל 2) להפיק תועלת",t:"EX-PLOIT — PLOIT ~ PLOY = תחבולה. להשתמש בתחבולה (ploy) = לנצל.",isNew:true},
+  {w:"ignorance",he:"בורות",s:"Ignorance of the law is not a valid excuse in court.",t:"IGNOR-ANCE — IGNORE = להתעלם. מי שמתעלם ולא לומד = בורות.",isNew:true},
+  {w:"stem",he:"לנבוע / לצמוח",s:"His anxiety stems from a difficult childhood.",m:"1) לנבוע, להיגזר 2) לצמוח 3) גזע, גבעול",t:"STEM — גבעול (stem) של פרח. ממנו צומחות עלות = לנבוע.",isNew:true},
+  {w:"retrieve",he:"להשיב",s:"The dog was trained to retrieve the ball and bring it back.",t:"RE-TRIEVE — RE = מחדש. TRIEVE ~ ACHIEVE. לחזור ולהשיג = להשיב.",isNew:true},
+  {w:"occupy",he:"לתפוס / לאכלס, להעסיק",s:"The troops occupied the city for three years.",m:"1) לתפוס, לכבוש 2) לאכלס 3) להעסיק את הזמן",t:"OCCUPY — OCCUPATION = עיסוק/כיבוש. לתפוס מקום = לכבוש. Occupy Wall St!",isNew:true},
+  {w:"reliance",he:"הסתמכות / תלות",s:"The country's reliance on oil imports makes it economically vulnerable.",m:"1) הסתמכות 2) תלות",t:"RELY + ANCE — RELY = לסמוך. reliance = הסתמכות.",isNew:true},
+  {w:"sample",he:"דגימה",s:"The lab needs a blood sample to run the tests.",t:"SAMPLE — נשמע כמו 'סמפל' — דגימה. free sample = דוגמית חינם.",isNew:true},
+  {w:"compromise",he:"להתפשר / פשרה",s:"Both sides had to compromise to reach an agreement.",m:"1) להתפשר 2) פשרה",t:"COM-PROMISE — PROMISE = הבטחה. להפר הבטחה הדדית = פשרה/להתפשר.",isNew:true},
+  {w:"remains",he:"שרידים",s:"Archaeologists found human remains at the ancient burial site.",t:"RE-MAINS — REMAIN = להישאר. מה שנשאר = שרידים.",isNew:true},
+  {w:"resemble",he:"דומה",s:"She closely resembles her mother in both looks and character.",t:"RE-SEMBLE — ASSEMBLE = לאסוף. שני דברים שנראה כאילו 'נאספו' מאותו מקור = דומים.",isNew:true},
+  {w:"subtle",he:"מעודן",s:"There was a subtle difference between the two versions.",t:"SUBTLE — SUB = מתחת. משהו שנמצא 'מתחת לרדאר' = עדין, מעודן. לא ברור.",isNew:true},
+  {w:"forfeit",he:"לוותר / להפסיד",s:"He was forced to forfeit the match due to injury.",m:"1) לוותר 2) להפסיד (בגלל הפרה)",t:"FOR-FEIT — FOR + FAULT. להפסיד בגלל טעות = forfeit.",isNew:true},
+  {w:"yield",he:"להפיק / תנובה",s:"The farm yielded a record harvest this year.",m:"1) להפיק, לתת 2) תנובה 3) להיכנע",t:"YIELD — שלט YIELD בכביש = תן זכות קדימה = הכנע! yield = לתת, להניב.",isNew:true},
+  {w:"ward",he:"מחלקה",s:"She was transferred to the intensive care ward.",t:"WARD — מחלקה בבית חולים. bodyguard = שומר. ward off = להדוף.",isNew:true},
+  {w:"tormented",he:"מיוסר / מעונה",s:"He was tormented by guilt for years after the accident.",m:"1) מיוסר 2) מעונה",t:"TOR-MENTED — TORTURE = עינויים. מי שעבר עינויים = מיוסר.",isNew:true},
+  {w:"measure",he:"אמצעי",s:"The government took emergency measures to contain the outbreak.",t:"MEASURE — נשמע כמו 'מז'ר' — למדוד. measure = אמצעי (כמו צעד שנמדד היטב).",isNew:true},
+  {w:"foreign",he:"זר / חוץ",s:"She studied foreign languages at university.",m:"1) זר 2) חוץ (כמו foreign policy = מדיניות חוץ)",t:"FOR-EIGN — FOR + REIGN = שלטון אחר. שלטון אחר = זר. foreign affairs = ענייני חוץ.",isNew:true},
+  {w:"solicit",he:"לבקש, להפציר",s:"The charity solicited donations from local businesses.",t:"SO-LICIT — LICIT ~ LICENSE. לבקש (ד)רשות = להפציר.",isNew:true},
+  {w:"participate",he:"להשתתף",s:"All students are encouraged to participate in class discussions.",t:"PARTI-CIPATE — PART = חלק. לקחת חלק (part) = להשתתף.",isNew:true},
+  {w:"commence",he:"להתחיל",s:"The ceremony will commence at exactly 10am.",t:"COM-MENCE — MENCE ~ MENT ~ MENTAL. להתחיל לחשוב = להתחיל. formal = commence.",isNew:true},
+  {w:"precedent",he:"תקדים",s:"The court ruling set a legal precedent for future cases.",t:"PRECE-DENT — PRECEDE = לקדום. מה שקדם = תקדים. set a precedent = לקבוע תקדים.",isNew:true},
+  {w:"enclose",he:"לצרף",s:"Please enclose a copy of your passport with the application.",t:"EN-CLOSE — CLOSE = לסגור. לסגור (close) בפנים = לצרף. enclosed = מצורף.",isNew:true},
+  {w:"apparent",he:"גלוי / נראה לעין",s:"It soon became apparent that the plan had failed.",m:"1) גלוי, ברור 2) נראה לעין (אך לא בהכרח אמיתי)",t:"APPAR-ENT — APPEAR = להופיע. מה שנראה = apparent. apparently = כנראה.",isNew:true},
+  {w:"intention",he:"כוונה",s:"She had no intention of apologizing for what she said.",t:"IN-TENTION — INTEND = להתכוון. intention = כוונה. good intentions = כוונות טובות.",isNew:true},
+  {w:"resumption",he:"חידוש",s:"The resumption of peace talks was welcomed internationally.",t:"RE-SUMPTION — RESUME = לחדש, קורות חיים. resumption = חידוש (פעילות שנעצרה).",isNew:true},
+  {w:"amend",he:"לתקן / לשנות",s:"Parliament voted to amend the constitution.",m:"1) לתקן 2) לשנות",t:"AMEND — MEND = לתקן. amend = לתקן רשמית (חוק, נוסח).",isNew:true},
+  {w:"convention",he:"כנס/ועידה, מוסכמה, שגרה",s:"The annual convention drew thousands of participants.",m:"1) כנס, ועידה 2) מוסכמה 3) שגרה",t:"CONVENT-ION — CONVENE = להתכנס. כינוס = convention. conventional = שגרתי.",isNew:true},
+  {w:"impartially",he:"ללא אפליה, באופן הוגן",s:"The judge must rule impartially, regardless of personal beliefs.",t:"IM + PARTIAL — PARTIAL = חלקי/מוטה. IM = לא. לא מוטה = הוגן.",isNew:true},
+  {w:"comprise",he:"לכלול",s:"The committee comprises five elected members.",t:"COM-PRISE — PRIZE = לאחוז. לאחוז (prize) ביחד = לכלול.",isNew:true},
+  {w:"regard",he:"להתייחס, להחשיב",s:"She is widely regarded as one of the best in her field.",t:"RE-GARD — GUARD = לשמור. להסתכל ו'לשמור' משהו בתודעה = להחשיב.",isNew:true},
+  {w:"contain",he:"מכיל, להכיל",s:"The box contains fragile items — handle with care.",t:"CON-TAIN — CONTAINER = מיכל. מה שנמצא בתוך מיכל = להכיל.",isNew:true}
+];
+
+
+// ── Daily groups ──
+const GROUPS = [];
+for(let i=0;i<WORDS.length;i+=40) GROUPS.push(WORDS.slice(i,Math.min(i+40,WORDS.length)));
+const NDAYS = GROUPS.length;
+
+// ── Reading texts (one per day-group, using words from that group) ──
+const TEXTS = [
+  {title:"The Power of Agriculture",sub:"יום 1 — מילים 1-40",day:0,content:`Modern <hw>agriculture</hw> has transformed the way humans <hw>sustain</hw> themselves. For centuries, farmers worked to <hw>conserve</hw> soil and water, knowing that <hw>neglect</hw> would lead to <hw>desolate</hw> land. Today, scientists <hw>ascertain</hw> new methods to <hw>boost</hw> crop yields while preserving the environment. A <hw>concerted</hw> effort is needed — governments must <hw>promote</hw> sustainable farming, and citizens must <hw>contribute</hw> by reducing waste. The <hw>aspiration</hw> is clear: a world where no one suffers from <hw>malnutrition</hw>.`},
+  {title:"Crime and Justice",sub:"יום 2 — מילים 41-80",day:1,content:`In every society, people must <hw>conform</hw> to laws that <hw>prohibit</hw> harmful acts. When someone commits a <hw>crime</hw>, the legal system must <hw>ascertain</hw> the truth. A suspect may <hw>confess</hw> or <hw>deny</hw> the charges. Judges must be <hw>impartial</hw> — they cannot <hw>favor</hw> one side. Sometimes, new evidence can <hw>compel</hw> a court to <hw>revoke</hw> a <hw>condemned</hw> verdict. The goal of justice is not to <hw>punish</hw> but to <hw>reform</hw> and <hw>reconcile</hw>.`},
+  {title:"Science and Discovery",sub:"יום 3 — מילים 81-120",day:2,content:`Scientists who <hw>explore</hw> the natural world often make discoveries that <hw>evoke</hw> wonder. An <hw>inventor</hw> must <hw>devise</hw> solutions to problems that others have <hw>overlooked</hw>. Through careful <hw>inquiry</hw>, researchers can <hw>verify</hw> their ideas and <hw>quantify</hw> results. Some findings are <hw>controversial</hw> at first — people <hw>resist</hw> ideas that <hw>contradict</hw> what they believe. But over time, an <hw>evolved</hw> understanding replaces old assumptions, and society benefits from the <hw>wisdom</hw> gained.`},
+  {title:"Leadership and Society",sub:"יום 4 — מילים 121-160",day:3,content:`A great <hw>mayor</hw> must <hw>coordinate</hw> many departments and <hw>mediate</hw> between groups with different needs. Leaders who <hw>dictate</hw> without listening often face <hw>strife</hw>. True leadership means being willing to <hw>compromise</hw> and to <hw>negotiate</hw> solutions that serve everyone. A leader should <hw>encourage</hw> <hw>tolerance</hw> and never <hw>disregard</hw> the voices of <hw>minority</hw> groups. When a community faces an <hw>obstacle</hw>, a good leader will <hw>intervene</hw> and <hw>reinvigorate</hw> the spirit of cooperation.`},
+  {title:"Health and the Human Body",sub:"יום 5 — מילים 161-200",day:4,content:`Doctors who <hw>prescribe</hw> medication must first <hw>verify</hw> the patient's condition. A patient who is <hw>allergic</hw> to a drug must <hw>notify</hw> the physician immediately. Hospitals <hw>occupy</hw> a central role in society — they <hw>accommodate</hw> the sick and work to <hw>stabilize</hw> their condition. Scientists continue to <hw>explore</hw> how <hw>enzymes</hw> <hw>sustain</hw> our body's processes. The discovery that certain foods can <hw>prevent</hw> disease was a <hw>landmark</hw> moment in the history of medicine.`},
+  {title:"Nature and Environment",sub:"יום 6 — מילים 201-240",day:5,content:`The <hw>extinction</hw> of species is one of the most <hw>seismic</hw> threats facing our planet. Human activity has <hw>disrupted</hw> natural <hw>landscapes</hw> and <hw>destroyed</hw> habitats. We must <hw>conserve</hw> forests and <hw>preserve</hw> clean water sources. Environmental groups <hw>contend</hw> that governments must act now to <hw>prevent</hw> further damage. The <hw>fossil</hw> record shows that life on Earth has survived many crises — but only when conditions <hw>sustain</hw> recovery. Our <hw>reliance</hw> on fossil fuels must be reduced <hw>radically</hw>.`},
+  {title:"Technology and Progress",sub:"יום 7 — מילים 241-280",day:6,content:`Every generation witnesses <hw>evolutionary</hw> leaps in technology. The steam engine was a <hw>forerunner</hw> of modern industry, and the internet has <hw>radically</hw> changed how we <hw>correspond</hw> and <hw>broadcast</hw> information. Today, <hw>virtual</hw> reality allows us to <hw>visualize</hw> worlds that do not yet exist. However, we must not <hw>overlook</hw> the risks — technology can be used to <hw>violate</hw> privacy or <hw>exploit</hw> vulnerable people. A <hw>concerted</hw> effort is needed to ensure that progress serves everyone.`},
+  {title:"Culture and Literature",sub:"יום 8 — מילים 281-320",day:7,content:`<hw>Literature</hw> allows us to <hw>perceive</hw> the world through different eyes. A skilled author can <hw>evoke</hw> deep emotions with a single <hw>subtle</hw> image. Great writers <hw>explore</hw> themes of <hw>sorrow</hw>, <hw>wisdom</hw>, and the human <hw>aspiration</hw> for meaning. When we read, we <hw>visualize</hw> characters and places that feel entirely real. A powerful <hw>theme</hw> can <hw>resemble</hw> our own experiences so closely that we feel the story was written for us. This is the <hw>genuine</hw> power of storytelling.`},
+  {title:"Economy and Business",sub:"יום 9 — מילים 321-360",day:8,content:`A <hw>prosperous</hw> economy depends on trust. Companies must not <hw>deceive</hw> customers or <hw>violate</hw> fair trade laws. When businesses <hw>compromise</hw> their ethics, the entire market suffers. Governments may <hw>intervene</hw> to <hw>regulate</hw> industries and <hw>prevent</hw> monopolies. A wise investor will <hw>verify</hw> all information before committing funds, knowing that every <hw>venture</hw> carries <hw>stake</hw>. The <hw>prosperity</hw> of a nation is not just about wealth — it is about <hw>equality</hw> of <hw>opportunity</hw> for all its citizens.`},
+  {title:"War, Peace and History",sub:"יום 10 — מילים 361-400",day:9,content:`History is filled with stories of <hw>conquest</hw> and <hw>strife</hw>. Empires rose by force, often <hw>confiscating</hw> land and <hw>suppressing</hw> local cultures. Yet history also shows that peace is possible. After conflict, nations must <hw>reconcile</hw> and <hw>reform</hw> their institutions. The <hw>remainder</hw> of a war's destruction can last generations — in the form of <hw>trauma</hw>, economic hardship, and <hw>desolate</hw> cities. But humans have a remarkable ability to <hw>reinvigorate</hw> themselves and rebuild. The <hw>aspiration</hw> for peace is <hw>innate</hw> in all of us.`},
+  {title:"Identity and Values",sub:"יום 11 — מילים 401-424",day:10,content:`Who we are is shaped by our <hw>heredity</hw>, our culture, and our <hw>conscious</hw> choices. Some values are <hw>innate</hw> — we are born with a sense of fairness and <hw>moral</hw> instinct. Others are learned through experience and <hw>wisdom</hw>. In a world of <hw>controversy</hw>, it takes <hw>courage</hw> to remain <hw>genuine</hw> and true to your <hw>convictions</hw>. We must <hw>tolerate</hw> difference while standing firm against what is truly <hw>harmful</hw>. Our <hw>identity</hw> is not <hw>static</hw> — it <hw>evolves</hw> as we grow, learn, and <hw>reconcile</hw> with our past.`},
+];
+
+// ── State ──
+let ST = {
+  dayProgress:{}, streak:0, lastDate:null
+};
+let curDay=0;
+// flashcard
+let fcDeck=[],fcIdx=0,fcKnown=new Set(),fcUnknown=new Set(),fcFlipped=false,fcAllDeck=[];
+// quiz
+let qDeck=[],qIdx=0,qScore=0,qAnswered=false;
+// fill
+let fDeck=[],fIdx=0,fScore=0,fAnswered=false;
+// results
+let RD={};
+
+// ── localStorage ──
+function saveAll(){
+  try{
+    const s=JSON.parse(JSON.stringify(ST));
+    for(let d in s.dayProgress){
+      const p=s.dayProgress[d];
+      p.learned=[...p.learned]; p.known=[...p.known]; p.unknown=[...p.unknown];
+    }
+    localStorage.setItem('psych_v2',JSON.stringify(s));
+  }catch(e){}
+}
+function loadAll(){
+  try{
+    const raw=localStorage.getItem('psych_v2');
+    if(!raw)return;
+    const s=JSON.parse(raw);
+    for(let d in s.dayProgress){
+      const p=s.dayProgress[d];
+      p.learned=new Set(p.learned||[]); p.known=new Set(p.known||[]); p.unknown=new Set(p.unknown||[]);
+    }
+    ST=s;
+  }catch(e){}
+}
+
+function getDP(d){
+  if(!ST.dayProgress[d]) ST.dayProgress[d]={learned:new Set(),known:new Set(),unknown:new Set(),learnDone:false,reviewDone:false};
+  return ST.dayProgress[d];
+}
+
+// ── Init ──
+function init(){
+  loadAll();
+  // fix streak
+  const today=todayStr();
+  if(ST.lastDate&&ST.lastDate!==today){
+    const yest=new Date(Date.now()-86400000).toISOString().slice(0,10);
+    if(ST.lastDate!==yest) ST.streak=0;
+  }
+  renderHome();
+  document.getElementById('hdr-sub').textContent='סה"כ '+WORDS.length+' מילים | '+NDAYS+' ימים';
+}
+
+function todayStr(){ return new Date().toISOString().slice(0,10); }
+
+function findTodayDay(){
+  for(let d=0;d<NDAYS;d++){ if(!getDP(d).learnDone) return d; }
+  return NDAYS-1;
+}
+
+// ── HOME ──
+function renderHome(){
+  document.getElementById('streak-el').textContent='🔥 '+(ST.streak||0)+' ימים';
+  const c=document.getElementById('home-scroll');
+  c.innerHTML='';
+  const td=findTodayDay();
+  const totalL=Object.values(ST.dayProgress).reduce((s,p)=>s+(p.learnDone?40:p.learned?.size||0),0);
+  const totalK=Object.values(ST.dayProgress).reduce((s,p)=>s+(p.known?.size||0),0);
+  c.innerHTML=`<div class="banner">
+    <div class="ban-lbl">📅 יום ${td+1} מתוך ${NDAYS}</div>
+    <div class="ban-title">יומן למידה</div>
+    <div class="ban-sub">3 שבועות לפסיכומטרי — 40 מילים ביום</div>
+    <div class="ban-stats">
+      <div><div class="ban-stat-n">${totalL}</div><div class="ban-stat-l">נלמדו</div></div>
+      <div><div class="ban-stat-n">${WORDS.length}</div><div class="ban-stat-l">סה"כ</div></div>
+      <div><div class="ban-stat-n">${totalK}</div><div class="ban-stat-l">✓ ידעתי</div></div>
+    </div>
+  </div>`;
+  for(let d=0;d<NDAYS;d++){
+    const dp=getDP(d);
+    const gr=GROUPS[d];
+    const isToday=d===td, isPast=d<td, isFut=d>td;
+    const nLearned=dp.learnDone?gr.length:dp.learned.size;
+    const pct=Math.round(nLearned/gr.length*100);
+    let dc='dc-lock',dt='🔒';
+    if(!isFut){
+      if(dp.learnDone&&dp.reviewDone){dc='dc-done';dt='✓';}
+      else if(dp.learnDone){dc='dc-learn';dt='חזרה';}
+      else{dc='dc-todo';dt=nLearned+'/40';}
+    }
+    const card=document.createElement('div');
+    card.className='day-card'+(isToday?' today':dp.learnDone&&dp.reviewDone?' done-all':'')+(isFut?' locked':'');
+    card.innerHTML=`
+      <div class="day-hdr">
+        <div class="day-info">
+          <div class="day-lbl">${isToday?'📍 היום':isPast?'היסטוריה':'🔒 נעול'}</div>
+          <div class="day-title">יום ${d+1} — מילים ${d*40+1}–${Math.min((d+1)*40,WORDS.length)}</div>
+          <div class="day-range">${gr[0].w} → ${gr[gr.length-1].w}</div>
+        </div>
+        <div class="day-circle ${dc}">${dt}</div>
+      </div>
+      ${!isFut?`<div class="day-prog">
+        <div class="day-prog-bar"><div class="day-prog-fill" style="width:${pct}%"></div></div>
+        <div class="day-prog-lbl">${nLearned}/${gr.length} נלמדו · ${dp.known?.size||0} ✓ · ${dp.unknown?.size||0} ✗</div>
+      </div>`:''}`;
+    if(!isFut){
+      const btns=document.createElement('div');
+      btns.className='day-btns';
+      // Learn button (always available for unlocked days)
+      const bLearn=mkbtn(dp.learnDone?'🔁 שוב':(dp.learned.size>0?'▶ המשך':'📖 למד'),'dbtn dbtn-learn',()=>startLearn(d));
+      btns.appendChild(bLearn);
+      // Review
+      if(dp.learnDone){
+        const bRev=mkbtn('🧠 חזרה','dbtn dbtn-review',()=>startReview(d));
+        btns.appendChild(bRev);
+      }
+      // Fill-in (always available after learn)
+      if(dp.learnDone){
+        const bFill=mkbtn('✏️ השלמה','dbtn dbtn-fill',()=>startFill(d));
+        btns.appendChild(bFill);
+      }
+      // Text reading
+      const txt=TEXTS.find(t=>t.day===d);
+      if(txt&&dp.learnDone){
+        const bTxt=mkbtn('📖 טקסט','dbtn dbtn-text',()=>openText(txt));
+        btns.appendChild(bTxt);
+      }
+      card.appendChild(btns);
+    }
+    c.appendChild(card);
+  }
+  // Add texts section for all unlocked
+  const textSec=document.createElement('div');
+  textSec.className='day-card';
+  textSec.style.marginTop='6px';
+  textSec.innerHTML='<div class="day-hdr"><div class="day-info"><div class="day-title">📚 כל הטקסטים לקריאה</div><div class="day-range">קרא טקסטים עם המילים שלמדת</div></div></div>';
+  const bAll=mkbtn('פתח טקסטים','dbtn dbtn-text',()=>showTextList());
+  const bDiv=document.createElement('div'); bDiv.className='day-btns'; bDiv.appendChild(bAll);
+  textSec.appendChild(bDiv);
+  c.appendChild(textSec);
+}
+
+function mkbtn(txt,cls,fn){
+  const b=document.createElement('button');
+  b.className='dbtn '+cls; b.textContent=txt; b.onclick=fn; return b;
+}
+
+// ── LEARN ──
+function startLearn(d){
+  curDay=d;
+  const dp=getDP(d);
+  const gr=GROUPS[d];
+  fcAllDeck=[...gr];
+  // Start from where left off (unlearned first, then known)
+  const unseen=gr.filter(w=>!dp.learned.has(w.w));
+  const seen=gr.filter(w=>dp.learned.has(w.w));
+  fcDeck=[...unseen,...seen];
+  fcIdx=0; fcFlipped=false;
+  fcKnown=new Set(dp.known); fcUnknown=new Set(dp.unknown);
+  document.getElementById('fc-title').textContent='יום '+(d+1)+' — לומדים';
+  showScr('flash'); renderCard();
+}
+
+function renderCard(){
+  if(fcIdx>=fcDeck.length){endLearn();return;}
+  const w=fcDeck[fcIdx];
+  fcFlipped=false;
+  document.getElementById('card3d').classList.remove('flip');
+  document.getElementById('cf-word').textContent=w.w;
+  document.getElementById('cb-he').textContent=w.he;
+  document.getElementById('cb-multi').textContent=w.m?'📌 '+w.m:'';
+  document.getElementById('cb-sent').textContent='"'+w.s+'"';
+  const te=document.getElementById('cb-trick');
+  if(w.t){te.style.display='block';te.innerHTML='<span class="ctrick-lbl">🧠 טריק: </span>'+w.t;}
+  else te.style.display='none';
+  const tot=fcDeck.length;
+  document.getElementById('fc-cnt').textContent=(fcIdx+1)+'/'+tot;
+  document.getElementById('fc-prog').style.width=((fcIdx+1)/tot*100)+'%';
+  document.getElementById('prev-btn').style.opacity=fcIdx>0?'1':'0.3';
+  speak(w.w);
+}
+
+function flipCard(){fcFlipped=!fcFlipped;document.getElementById('card3d').classList.toggle('flip',fcFlipped);}
+function speakCur(){if(fcIdx<fcDeck.length)speak(fcDeck[fcIdx].w);}
+function prevCard(){if(fcIdx>0){fcIdx--;fcFlipped=false;document.getElementById('card3d').classList.remove('flip');renderCard();}}
+function nextCardOnly(){if(fcIdx<fcDeck.length-1){fcIdx++;renderCard();}else endLearn();}
+
+function markCard(known){
+  if(fcIdx>=fcDeck.length)return;
+  const w=fcDeck[fcIdx];
+  const dp=getDP(curDay);
+  dp.learned.add(w.w);
+  if(known){dp.known.add(w.w);dp.unknown.delete(w.w);fcKnown.add(w.w);}
+  else{dp.unknown.add(w.w);dp.known.delete(w.w);fcUnknown.add(w.w);}
+  saveAll(); fcIdx++; renderCard();
+}
+
+function endLearn(){
+  const dp=getDP(curDay);
+  const gr=GROUPS[curDay];
+  // Mark all as learned
+  gr.forEach(w=>dp.learned.add(w.w));
+  dp.learnDone=true;
+  ST.lastDate=todayStr();
+  ST.streak=(ST.streak||0)+1;
+  saveAll();
+  RD={title:'סיימת ללמוד יום '+(curDay+1)+'!',sub:'מחר תחזור על המילים האלה 🧠',ok:fcKnown.size,bad:fcUnknown.size,tot:gr.length,next:'review',day:curDay};
+  showResults();
+}
+
+// ── REVIEW ──
+function startReview(d){
+  curDay=d;
+  const dp=getDP(d);
+  const gr=GROUPS[d];
+  const unk=gr.filter(w=>dp.unknown.has(w.w));
+  const rest=gr.filter(w=>!dp.unknown.has(w.w));
+  qDeck=[...unk.sort(()=>Math.random()-.5),...rest.sort(()=>Math.random()-.5)];
+  qIdx=0;qScore=0;qAnswered=false;
+  document.getElementById('quiz-title').textContent='יום '+(d+1)+' — חזרה';
+  showScr('quiz');renderQuizQ();
+}
+
+function renderQuizQ(){
+  if(qIdx>=qDeck.length){endReview();return;}
+  const c=qDeck[qIdx]; qAnswered=false;
+  document.getElementById('qq-word').textContent=c.w;
+  document.getElementById('quiz-fb').className='fb';
+  document.getElementById('quiz-trick').className='trick-box';
+  document.getElementById('quiz-next').className='next-btn';
+  const tot=qDeck.length;
+  document.getElementById('quiz-cnt').textContent=(qIdx+1)+'/'+tot;
+  document.getElementById('quiz-prog').style.width=((qIdx+1)/tot*100)+'%';
+  document.getElementById('quiz-prog-txt').textContent='שאלה '+(qIdx+1)+' מתוך '+tot;
+  const pool=WORDS.filter(w=>w.w!==c.w).sort(()=>Math.random()-.5).slice(0,3);
+  const opts=[...pool,c].sort(()=>Math.random()-.5);
+  const oc=document.getElementById('quiz-opts'); oc.innerHTML='';
+  opts.forEach(o=>{
+    const b=document.createElement('button');
+    b.className='opt';
+    b.textContent=o.he.split('/')[0].split(',')[0].trim();
+    b.onclick=()=>answerQuiz(o.w===c.w,b,c);
+    oc.appendChild(b);
+  });
+  speak(c.w);
+}
+function speakQuiz(){speak(document.getElementById('qq-word').textContent);}
+function answerQuiz(ok,btn,c){
+  if(qAnswered)return; qAnswered=true;
+  const cl=c.he.split('/')[0].split(',')[0].trim();
+  document.querySelectorAll('#quiz-opts .opt').forEach(b=>{b.disabled=true;if(b.textContent===cl)b.classList.add('correct');});
+  if(ok){btn.classList.add('correct');qScore++;}else btn.classList.add('wrong');
+  const fb=document.getElementById('quiz-fb');
+  fb.textContent=(ok?'✓ נכון! ':'✗ לא נכון. ')+c.w+' = '+c.he;
+  fb.className='fb on '+(ok?'good':'bad');
+  if(c.t){const tb=document.getElementById('quiz-trick');tb.textContent='🧠 '+c.t;tb.className='trick-box on';}
+  const dp=getDP(curDay);
+  if(ok){dp.known.add(c.w);dp.unknown.delete(c.w);}else{dp.unknown.add(c.w);dp.known.delete(c.w);}
+  saveAll();
+  document.getElementById('quiz-next').className='next-btn on';
+  qIdx++;
+}
+function nextQuizQ(){renderQuizQ();}
+function endReview(){
+  const dp=getDP(curDay);dp.reviewDone=true;saveAll();
+  const tot=qDeck.length,pct=Math.round(qScore/tot*100);
+  RD={title:pct>=80?'מעולה! 🌟':pct>=60?'טוב מאוד! 💪':'כדאי לחזור שוב 📚',sub:'סיימת חזרה על יום '+(curDay+1),ok:qScore,bad:tot-qScore,tot,next:'fill',day:curDay};
+  showResults();
+}
+
+// ── FILL ──
+function startFill(d){
+  curDay=d;
+  const dp=getDP(d);
+  const gr=GROUPS[d];
+  const unk=gr.filter(w=>dp.unknown.has(w.w)&&w.s);
+  const rest=gr.filter(w=>!dp.unknown.has(w.w)&&w.s);
+  fDeck=[...unk,...rest].slice(0,15).sort(()=>Math.random()-.5);
+  if(!fDeck.length)fDeck=gr.filter(w=>w.s).slice(0,15).sort(()=>Math.random()-.5);
+  fIdx=0;fScore=0;fAnswered=false;
+  document.getElementById('fill-title').textContent='יום '+(d+1)+' — השלמה';
+  showScr('fill');renderFillQ();
+}
+function renderFillQ(){
+  if(fIdx>=fDeck.length){endFill();return;}
+  const c=fDeck[fIdx]; fAnswered=false;
+  document.getElementById('fill-fb').className='fb';
+  document.getElementById('fill-next').className='next-btn';
+  const tot=fDeck.length;
+  document.getElementById('fill-cnt').textContent=(fIdx+1)+'/'+tot;
+  document.getElementById('fill-prog').style.width=((fIdx+1)/tot*100)+'%';
+  document.getElementById('fill-prog-txt').textContent='שאלה '+(fIdx+1)+' מתוך '+tot;
+  const sent=c.s.replace(new RegExp('\\b'+c.w+'\\b','i'),'___________');
+  document.getElementById('fill-sent').innerHTML=sent.replace('___________','<span style="display:inline-block;min-width:90px;border-bottom:3px solid #4f46e5;margin:0 3px;">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</span>');
+  const pool=WORDS.filter(w=>w.w!==c.w).sort(()=>Math.random()-.5).slice(0,3);
+  const opts=[...pool,c].sort(()=>Math.random()-.5);
+  const oc=document.getElementById('fill-opts'); oc.innerHTML='';
+  opts.forEach(o=>{
+    const b=document.createElement('button');
+    b.className='opt fill-w';
+    b.textContent=o.w;
+    b.onclick=()=>answerFill(o.w===c.w,b,c);
+    oc.appendChild(b);
+  });
+}
+function answerFill(ok,btn,c){
+  if(fAnswered)return; fAnswered=true;
+  document.querySelectorAll('#fill-opts .opt').forEach(b=>{b.disabled=true;if(b.textContent===c.w)b.classList.add('correct');});
+  if(ok){btn.classList.add('correct');fScore++;}else btn.classList.add('wrong');
+  const fb=document.getElementById('fill-fb');
+  fb.innerHTML=(ok?'✓ נכון! ':'✗ לא נכון. ')+'<strong>'+c.w+'</strong> = '+c.he;
+  fb.className='fb on '+(ok?'good':'bad');
+  document.getElementById('fill-next').className='next-btn on';
+  fIdx++;
+}
+function nextFillQ(){renderFillQ();}
+function endFill(){
+  const tot=fDeck.length,pct=Math.round(fScore/tot*100);
+  RD={title:pct>=80?'מצוין! 🌟':pct>=60?'טוב! 💪':'תרגל עוד 📚',sub:'השלמת משפטים — יום '+(curDay+1),ok:fScore,bad:tot-fScore,tot,next:'home',day:curDay};
+  showResults();
+}
+
+// ── TEXTS ──
+function showTextList(){
+  const td=findTodayDay();
+  const c=document.getElementById('text-list'); c.innerHTML='';
+  TEXTS.forEach(t=>{
+    const dp=getDP(t.day);
+    const locked=t.day>td||!dp.learnDone;
+    const item=document.createElement('div');
+    item.className='text-item';
+    item.style.opacity=locked?'0.45':'';
+    item.innerHTML=`<div><div class="ti-title">${t.title}</div><div class="ti-sub">${t.sub}</div></div><div class="ti-badge">${locked?'🔒':'קרא →'}</div>`;
+    if(!locked) item.onclick=()=>openText(t);
+    c.appendChild(item);
+  });
+  showScr('textlist');
+}
+function openText(t){
+  document.getElementById('reader-title').textContent=t.title;
+  document.getElementById('reader-heading').textContent=t.title;
+  // Build highlighted content
+  let html=t.content.replace(/<hw>(.*?)<\/hw>/g,(m,word)=>{
+    const wd=WORDS.find(w=>w.w.toLowerCase()===word.toLowerCase());
+    const he=wd?wd.he:'';
+    return `<span class="hw" onclick="showTip(this,'${word}','${he}')">${word}</span>`;
+  });
+  document.getElementById('reader-content').innerHTML=html;
+  showScr('reader');
+}
+let tipTimer=null;
+function showTip(el,word,he){
+  const tt=document.getElementById('tooltip');
+  tt.innerHTML='<strong>'+word+'</strong> = '+he;
+  tt.style.display='block';
+  speak(word);
+  clearTimeout(tipTimer);
+  tipTimer=setTimeout(()=>tt.style.display='none',2500);
+}
+
+// ── RESULTS ──
+function showResults(){
+  const pct=Math.round(RD.ok/RD.tot*100);
+  document.getElementById('res-pct').textContent=pct+'%';
+  document.getElementById('res-title').textContent=RD.title;
+  document.getElementById('res-sub').textContent=RD.sub;
+  document.getElementById('res-ok').textContent=RD.ok;
+  document.getElementById('res-bad').textContent=RD.bad;
+  const circ=document.getElementById('res-circle');
+  circ.style.borderColor=pct>=70?'var(--green)':'var(--red)';
+  circ.style.background=pct>=70?'var(--green-l)':'var(--red-l)';
+  document.getElementById('res-pct').style.color=pct>=70?'var(--green)':'var(--red)';
+  const acts=document.getElementById('res-acts'); acts.innerHTML='';
+  if(RD.next==='review')addRA(acts,'🧠 חזרה עכשיו','p',()=>startReview(RD.day));
+  if(RD.next==='fill')addRA(acts,'✏️ השלמת משפטים','p',()=>startFill(RD.day));
+  if(RD.bad>0)addRA(acts,'🔁 חזור על הלא ידועות','s',()=>startWeakReview(RD.day));
+  addRA(acts,'🏠 דף הבית','t',goHome);
+  showScr('results');
+}
+function addRA(c,t,cls,fn){const b=document.createElement('button');b.className='rbtn '+cls;b.textContent=t;b.onclick=fn;c.appendChild(b);}
+function startWeakReview(d){
+  const dp=getDP(d),gr=GROUPS[d];
+  const unk=gr.filter(w=>dp.unknown.has(w.w));
+  if(!unk.length){goHome();return;}
+  curDay=d; qDeck=[...unk].sort(()=>Math.random()-.5);
+  qIdx=0;qScore=0;qAnswered=false;
+  document.getElementById('quiz-title').textContent='מילים חלשות';
+  showScr('quiz');renderQuizQ();
+}
+
+// ── NAV ──
+function showScr(n){document.querySelectorAll('.scr').forEach(s=>s.classList.remove('on'));document.getElementById('s-'+n).classList.add('on');}
+function goHome(){renderHome();showScr('home');}
+
+// ── TTS ──
+function speak(w){
+  if(!w||!window.speechSynthesis)return;
+  window.speechSynthesis.cancel();
+  const u=new SpeechSynthesisUtterance(w);
+  u.lang='en-US';u.rate=0.85;
+  const vs=window.speechSynthesis.getVoices();
+  const en=vs.find(v=>v.lang.startsWith('en')&&v.localService)||vs.find(v=>v.lang.startsWith('en'));
+  if(en)u.voice=en;
+  window.speechSynthesis.speak(u);
+}
+window.speechSynthesis.onvoiceschanged=()=>{};
+
+init();
+</script>
+</body>
+</html>
